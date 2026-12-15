@@ -1,9 +1,1 @@
-{
-  "name": "sites-worker-esm-starter",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "build": "bash scripts/build.sh",
-    "validate": "node scripts/validate-artifact.mjs"
-  }
-}
+{"name":"hazon-school","private":true,"type":"module","scripts":{"build":"node build.mjs && node vercel-build.mjs","build:backend":"node build.mjs","validate":"node checks.mjs"}}

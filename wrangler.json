@@ -1,0 +1,1 @@
+{"name":"hazon-school-api","main":"worker/index.js","compatibility_date":"2025-01-01","r2_buckets":[{"binding":"BUCKET","bucket_name":"hazon-school-files"}],"build":{"command":"node build.mjs"}}

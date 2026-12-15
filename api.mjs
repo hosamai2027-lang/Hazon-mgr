@@ -1,11 +1,18 @@
 const classIds = new Set(catalog.classes.map(({ id }) => id));
+const wellnessCollection = 'healthy-living';
+const gamesCollection = 'thinking-games';
+const legacyWellnessSubject = 'אורח חיים בריא';
 function currentClassId(id) {
   return Object.hasOwn(catalog.legacyClassIds, id) ? catalog.legacyClassIds[id] : id;
 }
 function materialMetadata(object, actor) {
   const item = JSON.parse(object.customMetadata.item);
-  const {owner, ...material} = item;
-  return {...material, cls: currentClassId(material.cls), id: object.key.slice(6), canDelete: canManageMaterial(owner, actor)};
+  const {owner, subject, exam, ...material} = item;
+  const collection = subject === legacyWellnessSubject ? wellnessCollection : item.collection;
+  const details = collection ? {collection} : {
+   subject, exam, destination:item.destination ?? (exam ? 'exams' : 'library')
+  };
+  return {...material, ...details, cls: currentClassId(material.cls), id: object.key.slice(6), canDelete: canManageMaterial(owner, actor)};
 }
 const types={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',txt:'text/plain'};
 const json=(v,status=200)=>Response.json(v,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
@@ -16,7 +23,6 @@ async function list(b,prefix){let rows=[],cursor;do{let p=await b.list({prefix,c
 function canManageMaterial(owner, actor) {
  return actor.isAdmin || Boolean(actor.teacher && owner && owner === actor.user);
 }
-
 async function schoolMaterials(bucket, actor) {
  const [files, trash] = await Promise.all([list(bucket, 'files/'), list(bucket, 'trash/')]);
  const removed = new Set(trash.map(marker => marker.key.slice('trash/'.length)));
@@ -55,12 +61,13 @@ function materialUrl(value) {
  }
 }
 
-async function openMaterial(bucket, url) {
+async function openMaterial(bucket, url, teacherOwner) {
  const key = url.pathname.slice('/file/'.length);
  if (!/^[a-f0-9-]{36}$/.test(key)) return new Response(null, {status: 404});
  const [object, removed] = await Promise.all([bucket.get('files/' + key), bucket.head('trash/' + key)]);
  if (!object || removed) return new Response(null, {status: 404});
  const metadata = JSON.parse(object.customMetadata.item);
+ if (teacherOwner && metadata.owner !== teacherOwner) return new Response(null, {status: 404});
  if (metadata.kind === 'link') {
   const destination = materialUrl(await object.text());
   if (!destination) return new Response(null, {status: 404});
@@ -76,7 +83,7 @@ async function openMaterial(bucket, url) {
  }});
 }
 
-async function publishMaterial(request, bucket, owner) {
+async function publishMaterial(request, bucket, actor) {
  const limit = 15 * 1024 * 1024;
  if (Number(request.headers.get('Content-Length')) > limit + 2 * 1024 * 1024) return json({error:'הקובץ גדול מדי'},413);
  const fields = await request.formData();
@@ -87,18 +94,28 @@ async function publishMaterial(request, bucket, owner) {
  if (hasFile && enteredLink) return json({error:'יש לבחור קובץ או קישור אחד'},400);
 
  const title = String(fields.get('title') ?? '').trim();
- const cls = currentClassId(fields.get('cls'));
- const exam = String(fields.get('exam') ?? '').trim();
+ const rawSubject = fields.get('subject');
+ const subject = typeof rawSubject === 'string' ? rawSubject.normalize('NFC').trim().replace(/ +/g, ' ') : '';
+ const collection = fields.get('collection') ?? (subject === legacyWellnessSubject ? wellnessCollection : null);
+ if (collection !== null && collection !== wellnessCollection && collection !== gamesCollection) {
+  return json({error:'בקשה לא תקינה'},400);
+ }
+ if (collection === gamesCollection && !actor.canAddGames) return json({error:'אין הרשאה לפעולה'},403);
+ if (collection === gamesCollection && (!enteredLink || hasFile)) return json({error:'למשחקי חשיבה אפשר להוסיף קישורים בלבד.'},400);
+ const examLabel = String(fields.get('exam') ?? '').trim();
+ const destination = fields.get('destination') ?? (examLabel ? 'exams' : 'library');
+ if (!collection && destination !== 'library' && destination !== 'exams') return json({error:'בחרו לאיזו לשונית לפרסם.'},400);
+ const cls = collection ? 'all' : currentClassId(fields.get('cls'));
+ const exam = !collection && destination === 'exams' ? examLabel : '';
  if (!title || title.length > 90 || (cls !== 'all' && !classIds.has(cls)) || exam.length > 50) {
   return json({error:'יש לבדוק את פרטי החומר ואת גודל הקובץ'},400);
  }
- const rawSubject = fields.get('subject');
- const subject = typeof rawSubject === 'string' ? rawSubject.normalize('NFC').trim().replace(/ +/g, ' ') : '';
- if (!subject || subject.length > 60 || /[\p{Cc}\p{Cf}\u2028\u2029]/u.test(subject)) {
+ if (!collection && (!subject || subject.length > 60 || /[\p{Cc}\p{Cf}\u2028\u2029]/u.test(subject))) {
   return json({error:'יש להזין שם מקצוע באורך של עד 60 תווים'},400);
  }
  const key = 'files/' + crypto.randomUUID();
- const material = {title, subject, cls, exam, owner, date: new Date().toISOString()};
+ const details = collection ? {collection} : {subject, exam, destination};
+ const material = {title, cls, owner:actor.user, date: new Date().toISOString(), ...details};
  if (hasFile) {
   if (file.size > limit) return json({error:'הקובץ גדול מדי'},413);
   const ext = file.name.split('.').pop().toLowerCase();
@@ -115,30 +132,57 @@ async function publishMaterial(request, bucket, owner) {
 }
 export async function api(req,env){
 const u = new URL(req.url), path = u.pathname, b = env.BUCKET;
-const viewingAsStudent = u.searchParams.get('viewAs') === 'student';
-if (viewingAsStudent && req.method !== 'GET') return json({error:'אין הרשאה לפעולה'},403);
-const id = viewingAsStudent ? null : req.headers.get('oai-authenticated-user-id');
-const email = id ? (req.headers.get('oai-authenticated-user-email') || '').trim().toLowerCase() : '';
+const studentPreview = u.searchParams.get('viewAs') === 'student';
+if (studentPreview && req.method !== 'GET') return json({error:'אין הרשאה לפעולה'},403);
 if(!b)return json({error:'אחסון האתר עדיין אינו מחובר'},503);
-if(req.method==='POST'&&req.headers.get('Origin')!==u.origin)return json({error:'בקשה לא תקינה'},403);
-const user = id ? await hash(id) : '';
-const admin = user && await read(b, 'admin');
-const isAdmin = Boolean(user && admin === user);
-const staff = user && !isAdmin ? await read(b, 'staff/' + user) : null;
-const role = isAdmin ? 'admin' : staff ? (staff.role ?? 'teacher') : null;
+if(req.method==='POST'&&req.headers.get('Origin')!==env.PUBLIC_ORIGIN)return json({error:'בקשה לא תקינה'},403);
+if (req.method === 'POST' && ['/api/teacher/request-code','/api/teacher/verify','/api/teacher/logout'].includes(path)) {
+ return teacherLogin(req, env, path);
+}
+const teacherEmailLogin = teacherEmailLoginEnabled(env);
+const sessionUser = await emailTeacherSession(req, env);
+const adminEmail = normalizedStaffEmail(env.ADMIN_EMAIL);
+const adminApproval = sessionUser && adminEmail ? await read(b, 'teacher-email/' + await hash(adminEmail)) : null;
+const authenticatedAdmin = Boolean(sessionUser && adminApproval?.user === sessionUser);
+const staffRole = sessionUser && !authenticatedAdmin ? (await read(b,'email-role/' + sessionUser))?.role ?? 'teacher' : null;
+const teacherOnly = staffRole === 'teacher';
+const viewingAsStudent = studentPreview && !teacherOnly;
+const user = viewingAsStudent ? '' : sessionUser;
+const role = user ? (authenticatedAdmin ? 'admin' : staffRole) : null;
+const isAdmin = role === 'admin';
 const teacher = isAdmin || role === 'teacher';
-const actor = {user, isAdmin, teacher};
-if (path === '/api/posts' || path === '/api/publish-post' || path.startsWith('/post-file/')) {
-  return schoolPosts(req, b, role);
+const canAddGames = role === 'teacher';
+const actor = {user, isAdmin, teacher, canAddGames};
+if (path === '/api/posts' || path === '/api/publish-post' || path === '/api/delete-post' || path.startsWith('/post-file/')) {
+  if (teacherOnly && !teacher) return json({error:'אין הרשאה לפעולה'},403);
+  return schoolPosts(req, b, role, actor);
 }
 if (path === '/api/state' && req.method === 'GET') {
  const {materials, removedMaterials} = await schoolMaterials(b, actor);
- return json({signed:!!id,teacher,admin:isAdmin,staff:Boolean(role),publishing:publishingSections(role),materials,removedMaterials});
+ const learningMaterials = materials.filter(item => !item.collection);
+ const visible = item => !teacherOnly || item.canDelete;
+ const teacherCatalog = teacherOnly ? {
+  subjects: [...new Set(learningMaterials.map(item => item.subject))],
+  exams: [...new Set(learningMaterials.map(item => item.exam).filter(Boolean))]
+ } : {};
+ return json({
+  signed: Boolean(user), teacher, teacherOnly, admin: isAdmin, staff: Boolean(role),
+  teacherEmailLogin, teacherEmailSession: Boolean(sessionUser), canAddGames,
+  emailInvites: isAdmin && emailInvitesConfigured(env), publishing: publishingSections(role),
+  materials: learningMaterials.filter(visible),
+  wellnessMaterials: materials.filter(item => item.collection === wellnessCollection && visible(item)),
+  games: materials.filter(item => item.collection === gamesCollection && visible(item)),
+  removedMaterials,
+  ...teacherCatalog
+ });
 }
-if(path.startsWith('/file/')&&req.method==='GET')return openMaterial(b,u);
+if(path.startsWith('/file/')&&req.method==='GET'){
+ if (teacherOnly && !teacher) return json({error:'יש להיכנס לחשבון כדי לנהל חומרים'},401);
+ return openMaterial(b,u,teacherOnly ? user : null);
+}
 if(req.method!=='POST'||!user)return json({error:'יש להיכנס לחשבון כדי לנהל חומרים'},401);
-if (path === '/api/activate') return activateStaff(req, env, user, email, admin);
 if (path === '/api/invite' && isAdmin) return makeStaffInvite(req, env);
-if(path==='/api/upload'&&teacher)return publishMaterial(req,b,user);
+if (path === '/api/teacher/approve' && isAdmin) return approveTeacherEmail(req, b);
+if(path==='/api/upload'&&teacher)return publishMaterial(req,b,actor);
 if(path==='/api/material-trash'&&teacher)return changeMaterialTrash(req,b,actor);
 return json({error:'אין הרשאה לפעולה'},403)}

@@ -77,7 +77,10 @@ async function approveTeacherEmail(request, bucket) {
  const data = await request.json().catch(() => null);
  const email = normalizedStaffEmail(data?.email);
  if (!email) return json({error:'יש להזין כתובת דוא״ל תקינה'},400);
- await teacherEmailApproval(bucket, email, true);
+ const role = data.role ?? 'teacher';
+ if (!['teacher','social','counseling'].includes(role)) return json({error:'תפקיד לא תקין'},400);
+ const approval = await teacherEmailApproval(bucket, email, true);
+ await save(bucket,'email-role/' + approval.user,{role});
  return json({ok:true});
 }
 
@@ -97,7 +100,7 @@ function teacherOtpMessage(email, challengeId, code) {
 
 async function requestTeacherCode(env, email) {
  const bucket = env.BUCKET;
- if (!await teacherEmailApproval(bucket, email)) return json(teacherEmailNotice);
+ if (!await teacherEmailApproval(bucket, email, email === normalizedStaffEmail(env.ADMIN_EMAIL))) return json(teacherEmailNotice);
  const key = 'teacher-otp/' + await hash(email);
  const prior = await bucket.get(key);
  const previous = prior ? await prior.json() : null;
