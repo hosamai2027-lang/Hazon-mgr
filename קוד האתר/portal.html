@@ -1,0 +1,363 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#143e43"><title>מפתן חזון | מרחב הלמידה</title><style>
+*{box-sizing:border-box}body{margin:0;font:17px/1.6 Arial,sans-serif;background:#f5f7f5;color:#192e32}header,main{max-width:1050px;margin:auto;padding:20px}.bar,nav,.filters,.line{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.bar{justify-content:space-between}.brand{font-size:24px;font-weight:800}.logo{display:inline-grid;place-items:center;width:39px;height:39px;background:#173f43;color:white;border-radius:12px;margin-inline-end:7px}button,a.btn{font:inherit;cursor:pointer;background:#fff;border:1px solid #bccbc7;border-radius:9px;color:#183c40;padding:8px 16px;text-decoration:none}button[aria-pressed=true],button.primary,.btn.primary{background:#174b48;color:white;border-color:#174b48}.hero{position:relative;isolation:isolate;overflow:hidden;background:#153f43;color:#fff;border-radius:20px;padding:30px 36px}.hero:after{content:'';position:absolute;inset:0 66% 0 0;background:repeating-linear-gradient(35deg,transparent 0 19px,#ffffff13 20px 22px);z-index:-1}.hero p{margin:4px 0;color:#d5e8e4}h1{font-size:clamp(32px,5vw,54px);line-height:1.14;margin:0 0 8px}h2{font-size:24px;margin:22px 0 10px}h3{margin:4px 0}nav{margin:15px 0}label{display:grid;gap:5px;font-size:15px;font-weight:bold}input,select{width:100%;font:inherit;color:inherit;padding:10px;border:1px solid #9daea8;border-radius:8px;background:white}.filters{align-items:end}.filters label{flex:1;min-width:135px}.card,details{padding:18px;background:white;border-radius:13px;border:1px solid #d4dfdc;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:14px}.grid .card{margin:0}.grid img{width:100%;height:160px;object-fit:contain;background:#f4f7f6}.meta,small{color:#4c6464}.meta{font-size:14px}.empty{text-align:center;padding:28px}.status{color:#853e12}form{display:grid;gap:13px;max-width:620px}summary{cursor:pointer;font-weight:bold}dialog{border:0;border-radius:14px;padding:24px;max-width:min(450px,95%)}dialog::backdrop{background:#142c3288}[hidden]{display:none!important}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #de8c22;outline-offset:2px}a{color:#00585d}button:disabled{opacity:.55} @media(max-width:560px){main,header{padding:12px}.hero{padding:24px 18px}.brand{font-size:20px}.bar{gap:4px}nav button{flex:1;padding:8px 5px}}
+
+header,main{max-width:1160px}.hero{display:grid;grid-template-columns:1fr min(33%,310px);gap:24px;align-items:center;padding:0 34px 0 0;background:#123c41}.hero:after{display:none}.heroAction{margin-top:17px;background:#ffcd78;border:0;font-weight:bold;color:#162e32}.art{background-image:url(__WORKSHOP__);background-size:300% 200%;display:block;aspect-ratio:1;direction:ltr}.scene{background-position:0 0;width:100%}.art1{background-position:50% 0}.art2{background-position:100% 0}.art3{background-position:0 100%}.art4{background-position:50% 100%}.art5{background-position:100% 100%}.subjects{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin:10px 0 24px}.subject{overflow:hidden;border-radius:14px;text-align:start;padding:0;transition:transform .15s}.subject strong{display:block;padding:10px 12px;font-size:18px}.subject:hover{transform:translateY(-3px)}.subject[aria-pressed=true]{outline:3px solid #b26b16}.hint{margin:0 0 12px;color:#485c5d}#classes h2{margin-bottom:2px}nav{padding:6px 0}.hero h1{font-size:clamp(32px,5vw,58px)}@media(max-width:690px){.subjects{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.subject strong{font-size:15px;padding:6px}.hero{padding:0 14px 0 0;grid-template-columns:1fr 37%;gap:8px}.hero p{font-size:15px}.heroAction{margin:4px 0 10px;padding:4px 10px}.hero h1{font-size:28px}.scene{align-self:center}.hero>div:first-child{padding-top:10px}.filters{margin-top:12px}}@media(prefers-reduced-motion:reduce){.subject{transition:none}}
+
+.school-overview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:24px 0 0}
+.overview-stack{display:grid;gap:14px;grid-template-rows:1fr auto;min-width:0}
+.overview-panel{min-width:0;background:#fff;border:1px solid #d4dfdc;border-radius:16px;padding:15px 17px}
+.overview-panel h2{font-size:1.2rem;line-height:1.3;margin:0}
+.weather-panel{background:linear-gradient(145deg,#e6f3f0,#f8fbfc 72%);border-color:#bad3ce}
+.weather-reading{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}
+.weather-icon{display:grid;place-items:center;width:60px;height:60px;border:1px solid #c9dfd8;border-radius:15px;background:#fff;font-size:30px}
+.weather-temperature{display:block;color:#174b48;font-size:clamp(2rem,4.5vw,2.9rem);line-height:1.05}
+.weather-condition{display:block;font-size:.94rem;font-weight:700}
+.weather-range,.weather-meta{display:flex;align-items:center;flex-wrap:wrap;gap:5px 14px}
+.weather-range{font-size:.94rem}
+.weather-range span{display:inline-flex;align-items:baseline;gap:5px}
+.weather-meta{margin-top:11px;font-size:.82rem;color:#41615e}
+.weather-meta a{text-underline-offset:2px}
+#weather-status{margin:6px 0 0}
+#weather-status:empty{display:none}
+#weather-retry{padding:4px 11px;margin-top:8px}
+.location-panel{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 14px}
+.location-panel p{color:#4c6464;margin:4px 0 0;font-size:.94rem}
+.location-panel .btn{padding:7px 11px}
+.calendar-header,.calendar-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 10px}
+.calendar-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;margin-block:8px}
+.calendar-controls button,#calendar-today{padding:4px 11px;font-size:.89rem}
+.calendar-month{margin:0;font-size:1.06rem;font-weight:700;text-align:center}
+.calendar-table{width:100%;table-layout:fixed;text-align:center;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+.calendar-table thead{color:#4c6464;border-bottom:1px solid #dce5e1;font-size:.84rem}
+.calendar-table th{padding:3px 0}
+.calendar-table td{height:31px;padding:0}
+.calendar-table time{display:inline-grid;place-items:center;min-width:27px;height:27px;line-height:1;border-radius:50%;padding:0 3px}
+.calendar-table [aria-current="date"]{background:#174b48;color:#fff;font-weight:700}
+@media(max-width:690px){.school-overview{grid-template-columns:1fr}.overview-panel{padding:13px 14px}}
+.support-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.support-card {display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:start;min-width:0;background:#e8f4ef;border-color:#b7d5cc}
+.support-card:hover {border-color:#195956}
+.support-card strong,.support-card small {display:block}
+.support-card strong {font-size:19px}
+.support-card small {font-size:14px}
+.support-icon {display:grid;flex:0 0 44px;height:44px;place-items:center;border-radius:12px;background:#1e514b;color:#fff;font-size:24px}
+.support-icon.guidance {background:#36587e}
+.support-card:last-child {background:#edf3fa;border-color:#c7d5e8}
+.post-heading-row {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.post-heading-row h2 {margin-block:0}
+#post-feed {max-width:790px}
+.post {padding:20px;overflow-wrap:anywhere}
+.post h3 {font-size:24px;margin-block:7px}
+.post-meta {display:flex;flex-wrap:wrap;gap:6px 16px;color:#4c6464;font-size:14px}
+.post-meta span {font-weight:bold}
+.post-body {white-space:pre-wrap;margin-block:0 14px}
+.post-link {unicode-bidi:isolate;overflow-wrap:anywhere}
+.post img {max-width:100%;max-height:440px;object-fit:contain;display:block;border-radius:9px;margin:10px 0}
+#post-reader{width:min(680px,94vw);max-width:94vw;max-height:90dvh}
+#post-reader .post{margin:0;padding:0;border:0}
+.post-reader-actions{display:flex;justify-content:flex-end;margin-bottom:12px}
+textarea {width:100%;font:inherit;padding:10px;border:1px solid #9daea8;border-radius:8px;color:inherit;resize:vertical}
+textarea:focus-visible {outline:3px solid #de8c22;outline-offset:2px}
+#post-msg:empty {display:none}
+.post-actions{margin-block-start:12px}
+.post-delete{color:#853520}
+.post-delete-error,#post-delete-notice{margin:0}
+.post-delete-error:empty,#post-delete-notice:empty{display:none}
+@media(max-width:500px){.support-grid{grid-template-columns:1fr;gap:8px}nav [data-tab]{min-width:42%;margin-inline-start:0!important}}
+
+.art6,.art7{background-image:url(__TECH_TRACKS__);background-size:200% 100%}
+.art6{background-position:0 0}.art7{background-position:100% 0}
+@media(min-width:691px) and (max-width:990px){.subjects{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.subject-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 15px}
+.subject-tabs button{padding:7px 12px}
+.subject-tabs button:last-child{margin-inline-start:auto}
+.material-group{margin-block:16px 24px}
+.material-group h3{margin-block-end:8px}
+.material-list{list-style:none;margin:0;padding:0;background:#fff;border:1px solid #d4dfdc;border-radius:12px;overflow:hidden}
+details .material-list{margin-block-start:12px}
+.material-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 15px}
+.material-row+.material-row{border-top:1px solid #dce5e1}
+.material-description{min-width:0;overflow-wrap:anywhere}
+.material-description strong,.material-description .meta{display:block}
+.material-actions{display:flex;gap:8px;align-items:center;flex-shrink:0;flex-wrap:wrap}
+.material-action{font-size:.94rem;border:1px solid #adbfb8;border-radius:8px;padding:5px 10px;text-decoration:none}
+.material-action:hover{background:#e8f4ef;text-decoration:underline}
+.file-type{background:#e9f2ef;color:#2e5551;border-radius:4px;padding:2px 6px;font-size:.82rem}
+@media(max-width:540px){.material-row{align-items:flex-start;flex-direction:column;gap:8px}.material-actions{max-width:100%}}
+
+
+.hero{grid-template-areas:"logo photo" "intro photo";grid-template-rows:auto 1fr;gap:6px 24px}
+.school-logo{grid-area:logo;display:block;width:min(100%,540px);height:auto;background:#fff;border-radius:9px;margin-top:24px;padding:4px 6px}
+.hero-intro{grid-area:intro;padding-block:5px 22px}
+.hero .scene{grid-area:photo}
+.track-photo{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+#library-notice:empty,#trash-notice:empty{display:none}
+.material-actions button.material-action{font-size:.94rem;padding:5px 10px}
+.remove-material{color:#853520}
+#material-reader{width:min(970px,96vw);max-width:96vw;max-height:92dvh;padding:18px}
+.preview-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:0}
+.preview-header h2{margin:0;overflow-wrap:anywhere}
+.preview-toolbar{margin:12px 0;display:flex;gap:8px}
+.preview-content{max-height:72dvh;overflow:auto;background:#f5f7f6;padding:12px;border-radius:8px}
+.preview-content iframe{width:100%;height:65dvh;display:block;border:0}
+.preview-content img{max-width:100%;max-height:64dvh;display:block;margin:auto;object-fit:contain}
+.preview-content pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:inherit}
+.office-preview{overflow-wrap:anywhere}
+.office-preview table{border-collapse:collapse;background:white}
+.office-preview td{border:1px solid #aebdbb;padding:5px 9px;min-width:74px}
+@media(max-width:690px){
+ .hero{grid-template-areas:"logo logo" "intro photo";gap:4px 10px;padding:12px}
+ .school-logo{max-width:100%;margin:0 auto 3px}
+ .hero-intro{padding-block:5px 0}
+ #material-reader{padding:10px}
+}
+#staff-gate-status:empty,#whatsapp-status:empty,#invite-msg:empty,#teacher-email-status:empty,#game-link-status:empty,#game-list-notice:empty{display:none}
+.student-view-banner,.staff-view-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px}
+.student-view-banner{border:1px solid #b8d6cc;border-radius:12px;background:#e8f4ef;padding:10px 16px;margin-bottom:14px}
+.student-view-banner p{margin:1px 0;font-size:15px}.staff-view-header h2{margin:0}
+.staff-gate{max-width:590px;margin:24px auto 0;padding:clamp(18px,4vw,28px);border-top:4px solid #174b48}
+.staff-gate h1{font-size:clamp(1.65rem,5vw,2.2rem)}#teacher-email-login,#signin{margin-top:16px}.staff-gate p{margin:.6em 0}.staff-gate .btn{display:inline-block}.staff-home-link{display:inline-block;margin-top:16px}
+#teacher-materials{margin-top:24px}#upload-msg:empty,#teacher-materials-notice:empty{display:none}
+@media(max-width:560px){.header-actions{gap:6px}.header-actions .line{gap:4px}.header-actions button,.header-actions .btn{font-size:.9rem;padding:6px 10px}}
+.news-ticker{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 10px;margin-bottom:14px;padding:6px;background:#e8f4ef;border:1px solid #b8d6cc;border-radius:12px}
+.news-ticker-label,.news-ticker-motion{padding:6px 12px;white-space:nowrap}
+.news-ticker-label{background:#174b48;border-color:#174b48;color:#fff;font-weight:700}
+.news-ticker-label:hover{background:#123c41}
+.news-ticker-motion{font-size:.875rem}
+.news-ticker-window{min-width:0;overflow:hidden;container-type:inline-size}
+.news-ticker-state{margin:0;padding-inline:8px;font-size:.94rem}
+.news-ticker-track{display:flex;direction:ltr}
+.news-ticker-headlines{display:flex;direction:rtl;flex-wrap:wrap;gap:6px 16px;width:100%;margin:0;padding:0 8px;list-style:none}
+.news-ticker-item{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;min-width:0;overflow-wrap:anywhere;cursor:pointer}
+.news-ticker-open{min-width:0;padding:0;border:0;border-radius:3px;color:#00585d;background:transparent;font:inherit;font-weight:700;text-align:start;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;overflow-wrap:anywhere}
+.news-ticker-item time{color:#4c6464;font-size:.875rem;white-space:nowrap}
+.news-ticker-copy{display:none}
+.news-ticker.is-moving:not(:has(.news-ticker-open:focus-visible)) .news-ticker-track{width:max-content;animation:news-ticker-right var(--news-ticker-duration,32s) linear infinite}
+.news-ticker.is-moving:not(:has(.news-ticker-open:focus-visible)) .news-ticker-headlines{justify-content:space-evenly;align-items:center;flex-wrap:nowrap;gap:24px;width:auto;min-width:100cqw;padding-inline:12px}
+.news-ticker.is-moving:not(:has(.news-ticker-open:focus-visible)) .news-ticker-item{flex-wrap:nowrap;white-space:nowrap}
+.news-ticker.is-moving:not(:has(.news-ticker-open:focus-visible)) .news-ticker-copy{display:flex}
+.news-ticker-window:hover .news-ticker-track{animation-play-state:paused}
+@keyframes news-ticker-right{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@media(max-width:620px){
+ .news-ticker{grid-template-columns:minmax(0,1fr) auto}
+ .news-ticker-label{justify-self:start}
+ .news-ticker-window{grid-row:2;grid-column:1/-1}
+ .news-ticker-motion{grid-row:1;grid-column:2}
+}
+.school-links{width:calc(100% - 24px);max-width:1120px;margin:0 auto 30px;padding-top:18px;border-top:1px solid #d4dfdc;text-align:center}
+.school-links h2{margin:0 0 12px;font-size:1.15rem}
+.school-link-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:460px;margin:0 auto;padding:0;list-style:none}
+.school-link-list a{display:flex;align-items:center;justify-content:flex-start;flex-direction:column;gap:8px;height:100%;padding:12px 5px;border:1px solid #d4dfdc;border-radius:12px;background:#fff;font-size:.9375rem;line-height:1.35;font-weight:700;text-decoration:none}
+.school-link-list a:hover{background:#e8f4ef;border-color:#8eb2a8}
+.school-feature-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.school-feature{display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);isolation:isolate;align-items:end;aspect-ratio:16/8;overflow:hidden;border-radius:16px;background:#173f43;color:#fff;text-align:start;text-decoration:none}
+.school-feature img,.school-feature strong,.school-feature::after{grid-area:1/1}
+.school-feature img{width:100%;height:100%;min-height:0;object-fit:cover;transition:transform .2s ease}
+.school-feature-virtual img{object-fit:contain;background:radial-gradient(ellipse at center,#faf5f7,#eadbe6)}
+.school-feature::after{content:'';height:55%;background:linear-gradient(0deg,#101e20ed,transparent);z-index:1;pointer-events:none}
+.school-feature strong{padding:15px 20px;z-index:2;font-size:clamp(1.2rem,2.6vw,1.55rem);line-height:1.2}
+.school-feature:hover img{transform:scale(1.035)}
+.school-feature:hover strong{text-decoration:underline;text-underline-offset:.2em}
+.school-feature-wellness::before{content:'';grid-area:1/1;align-self:stretch;background:url(__HEALTHY_LIVING__) center/cover;transition:transform .2s ease}
+.school-feature-wellness:hover::before{transform:scale(1.035)}
+.staff-collection-card{width:min(100%,380px);margin:22px 0 0}
+.wellness-view-header{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-bottom:14px}
+.wellness-view-header h1{font-size:clamp(1.65rem,5vw,2.4rem);margin:0}
+#upload-general-fields{border:0;padding:0;margin:0;min-width:0;display:grid;gap:13px}
+@media(prefers-reduced-motion:reduce){.school-feature-wellness::before{transition:none}}
+@media(max-width:550px){.school-feature-links{grid-template-columns:1fr;gap:10px}.school-feature{aspect-ratio:16/8.5}}
+@media(prefers-reduced-motion:reduce){.school-feature img{transition:none}}
+
+.school-link-list img{display:block;width:64px;height:64px;max-width:100%;object-fit:contain;border-radius:8px}
+</style><header class="bar"><strong class="brand"><span class="logo" aria-hidden="true">מ</span>מפתן חזון</strong><div class="header-actions line"><a id="teacher-entry" class="btn primary" href="/?section=staff">כניסת מורים</a><div class="line" role="group" aria-label="עברית / العربية"><button type="button" lang="he" data-lang="he">עברית</button><button type="button" lang="ar" data-lang="ar">العربية</button></div></div></header><main>
+<div id="public-portal">
+<aside id="news-ticker" class="news-ticker" aria-labelledby="news-ticker-label">
+ <button id="news-ticker-label" type="button" class="news-ticker-label" data-post-tab="news" aria-label="לכל החדשות וההודעות">חדשות והודעות</button>
+ <div id="news-ticker-window" class="news-ticker-window">
+  <p id="news-ticker-state" class="news-ticker-state">טוען הודעות…</p>
+  <div id="news-ticker-track" class="news-ticker-track" hidden>
+   <ul id="news-ticker-headlines" class="news-ticker-headlines"></ul>
+   <ul id="news-ticker-copy" class="news-ticker-headlines news-ticker-copy" aria-hidden="true"></ul>
+  </div>
+ </div>
+ <button id="news-ticker-motion" type="button" class="news-ticker-motion" aria-controls="news-ticker-window" hidden></button>
+</aside>
+<aside id="student-view-banner" class="student-view-banner" hidden><div><strong>תצוגת תלמיד</strong><p>בתצוגת תלמיד אפשר לצפות בחומרים ולהוריד אותם.</p></div><a href="/?section=staff" class="btn">יציאה מתצוגת תלמיד</a></aside><div class="hero"><img id="school-logo" class="school-logo" src="__LOGO__" alt="לוגו בית הספר מפתן חזון" width="741" height="123"><div class="hero-intro"><h1>מרחב הלמידה</h1><p>חומרי הלימוד ושאלוני הבגרות של בית הספר</p><button class="heroAction" id="start">בחירת מגמה</button></div><div class="art scene" aria-hidden="true"></div></div><nav aria-label="בחירת אזור"><button data-tab="library">חומרי לימוד</button><button data-tab="exams">שאלוני בגרות</button><button data-tab="games">משחקי חשיבה</button><button data-tab="news">חדשות והודעות</button></nav>
+<section id="support" aria-labelledby="support-heading">
+  <h2 id="support-heading">ליווי ותמיכה</h2>
+  <div class="support-grid">
+    <button type="button" class="support-card" data-post-tab="social">
+      <span class="support-icon" aria-hidden="true">♡</span><span><strong>עובדת סוציאלית</strong><small>עדכונים וחומרי עזר מהעובדת הסוציאלית</small></span>
+    </button>
+    <button type="button" class="support-card" data-post-tab="counseling">
+      <span class="support-icon guidance" aria-hidden="true">✦</span><span><strong>ייעוץ חינוכי</strong><small>עדכונים וחומרי עזר מהייעוץ החינוכי</small></span>
+    </button>
+  </div>
+</section>
+<section id="browse"><div id="classes"><h2>מגמות הלימוד</h2><p class="hint">בחרו מגמה כדי לראות את חומרי הלימוד שלה.</p><div class="subjects">__TRACK_CARDS__</div></div><div class="filters card"><label>חיפוש<input type="search" id="q" placeholder="שם החומר או השאלון"></label></div><h2 id="heading"></h2><div id="subject-tabs" class="subject-tabs" role="group" aria-label="בחירת מקצוע ללמידה" hidden></div><p id="library-notice" class="status" role="status"></p><div id="results"></div></section>
+<section id="post-feed" aria-labelledby="post-heading" hidden>
+ <div class="post-heading-row"><h2 id="post-heading"></h2><button type="button" id="post-shortcut" class="primary" hidden></button></div>
+ <p id="post-delete-notice" class="status" role="status"></p>
+ <div id="post-results" aria-live="polite"></div>
+ <button type="button" id="more-posts" hidden>עוד הודעות</button>
+</section>
+</div>
+<section id="thinking-games" aria-labelledby="games-heading" hidden>
+ <div class="staff-view-header"><h2 id="games-heading">משחקי חשיבה</h2><a id="games-staff-back" class="btn" href="/?section=staff" hidden>חזרה לאזור המורים</a></div>
+ <form id="game-link-form" class="card" hidden>
+  <label>שם המשחק<input name="title" maxlength="90" required></label>
+  <label>קישור למשחק<input name="link" type="url" maxlength="2048" dir="ltr" required></label>
+  <button class="primary" type="submit">הוספת קישור למשחק</button>
+  <p id="game-link-status" class="status" role="status"></p>
+ </form>
+ <p id="game-list-notice" class="status" role="status"></p>
+ <div id="game-link-list" aria-live="polite"></div>
+</section>
+<section id="wellness-page" aria-labelledby="wellness-heading" hidden>
+ <div class="wellness-view-header">
+  <h1 id="wellness-heading">אורח חיים בריא</h1>
+  <a id="wellness-home" class="btn" href="/">חזרה לדף הבית</a>
+ </div>
+ <div id="wellness-files" aria-live="polite"></div>
+</section>
+<section id="staff-gate" class="staff-gate card" aria-labelledby="staff-gate-heading" hidden>
+ <h1 id="staff-gate-heading">כניסת מורים</h1>
+ <p id="staff-gate-status" role="status"></p>
+ <div id="teacher-email-login" hidden>
+  <form id="teacher-code-request" novalidate>
+   <label>כתובת המייל של המורה<input id="teacher-login-email" name="email" type="email" autocomplete="username" maxlength="254" dir="ltr" required></label>
+   <button id="teacher-send-code" type="submit" class="primary">שליחת קוד למייל</button>
+  </form>
+  <form id="teacher-code-verify" hidden>
+   <label>קוד כניסה בן 6 ספרות<input id="teacher-login-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" dir="ltr" required></label>
+   <div class="line">
+    <button id="teacher-confirm-code" type="submit" class="primary">כניסה לאזור המורים</button>
+    <button id="teacher-resend" type="button">בקשת קוד חדש</button>
+    <button id="teacher-change-email" type="button">שינוי כתובת</button>
+   </div>
+  </form>
+  <p id="teacher-email-status" class="status" role="status"></p>
+ </div>
+ <div id="signin" hidden>
+  <p id="staff-signin-copy">במסך ההתחברות, הזינו את כתובת המייל שאושרה לכם ואת סיסמת החשבון או השתמשו בדרך הכניסה שהגדרתם.</p>
+  <a id="staff-signin" class="btn primary" href="/signin-with-chatgpt?return_to=%2F%3Fsection%3Dstaff" target="_top">התחברות לחשבון המורה</a>
+ </div>
+<form id="activate" class="card" hidden><h3>הפעלת הרשאה</h3><p>בכניסה הראשונה מזינים את הקוד האישי שקיבלתם ממנהל האתר.</p><label>קוד הפעלה אישי<input name="code" required maxlength="64" dir="ltr" autocomplete="one-time-code" autocapitalize="off" spellcheck="false"></label><button class="primary">הפעלת הרשאה</button></form>
+ <a class="staff-home-link" href="/">חזרה לדף הבית</a>
+</section>
+<section id="staff" aria-labelledby="staff-workspace-heading" hidden>
+<div class="staff-view-header">
+ <h2 id="staff-workspace-heading">אזור המורים והצוות</h2>
+ <a id="student-preview-link" href="/?view=student" target="_blank" rel="noopener" class="btn">פתיחה בתצוגת תלמיד</a>
+ <a id="wellness-staff-back" href="/?section=staff" class="btn" hidden>חזרה לאזור המורים</a>
+ <a id="staff-games-link" href="/?section=thinking-games" class="btn" hidden>משחקי חשיבה</a>
+ <button id="teacher-cookie-signout" type="button" hidden>יציאה מחשבון המורה</button>
+ <a id="staff-signout" href="/signout-with-chatgpt?return_to=%2F" target="_top" class="btn" hidden>יציאה מחשבון המורה</a>
+</div>
+<form id="upload" class="card" hidden><h3 id="upload-heading">הוספת חומר לימוד או שאלון בגרות</h3><label>שם החומר<input name="title" maxlength="90" required></label><fieldset id="upload-general-fields"><label>לאיזו לשונית לפרסם?<select id="upload-destination" name="destination" required>
+ <option value="" selected disabled>בחרו לשונית</option>
+ <option value="library">חומרי לימוד</option>
+ <option value="exams">שאלוני בגרות</option>
+</select></label><label>מגמה<select id="uc" name="cls"></select></label><label>מקצוע<select id="us" name="subject" required></select></label><label id="new-subject-label" hidden>שם המקצוע החדש<input id="new-subject" maxlength="60" dir="auto" disabled></label><label id="upload-exam-field" hidden>שם או מספר שאלון בגרות (רשות)<input id="upload-exam" name="exam" maxlength="50" list="examlist" disabled></label><datalist id="examlist"></datalist></fieldset><label>איך מוסיפים את החומר?<select id="upload-kind"><option value="file">העלאת קובץ</option><option value="link">קישור לקובץ</option></select></label>
+<div id="upload-file-field"><label>תמונה או קובץ<input type="file" id="upload-file" name="file" required accept=".pdf,.docx,.pptx,.xlsx,.txt,.png,.jpg,.jpeg,.webp"></label><small>עד 15 מ״ב לקובץ. אפשר לבחור תמונה, PDF, מסמך Word, מצגת, גיליון Excel או קובץ טקסט.</small></div>
+<div id="upload-link-field" hidden><label>כתובת הקישור<input type="url" id="upload-link" name="link" maxlength="2048" dir="ltr" disabled></label><small>יש להדביק קישור שמתחיל ב־https:// ולתת לתלמידים הרשאת צפייה בקובץ המקורי.</small></div><button class="primary">פרסום החומר</button><p id="upload-msg" class="status" role="status"></p></form>
+<section id="teacher-materials" aria-labelledby="teacher-materials-heading" hidden>
+ <h3 id="teacher-materials-heading">החומרים שהעליתי</h3>
+ <p id="teacher-materials-notice" class="status" role="status"></p>
+ <div id="teacher-material-list"></div>
+</section>
+<form id="post-editor" class="card" hidden>
+ <h3>הודעה חדשה</h3>
+ <label>אזור לפרסום<select id="post-section" name="section" required></select></label>
+ <label>קהל יעד<select id="post-audience" name="audience" required></select></label>
+ <label>כותרת<input name="title" maxlength="100" dir="auto" required></label>
+ <label>תוכן ההודעה<textarea name="body" rows="4" maxlength="3000" dir="auto" aria-describedby="post-link-hint"></textarea></label>
+ <small id="post-link-hint">אפשר להדביק קישורים בגוף ההודעה. הם יהיו לחיצים לאחר הפרסום.</small>
+ <label>תמונה או קובץ (רשות)<input type="file" name="file" accept=".pdf,.docx,.pptx,.xlsx,.txt,.png,.jpg,.jpeg,.webp"></label>
+ <small>עד 15 מ״ב לקובץ.</small>
+ <button type="submit" class="primary">פרסום הודעה</button>
+ <output id="post-msg" role="status"></output>
+ <button id="view-published-post" type="button" hidden>צפייה בהודעה שפורסמה</button>
+</form>
+<details id="materials-trash" hidden><summary>חומרים שנמחקו</summary><p id="trash-notice" class="status" role="status"></p><div id="trash-list"></div></details>
+<a id="wellness-staff-card" class="school-feature school-feature-wellness staff-collection-card" href="/?section=healthy-living" hidden>
+ <strong>אורח חיים בריא</strong>
+</a>
+<form id="invite" class="card" hidden><h3>הרשאה לאיש צוות</h3><small id="invite-help">קוד אישי חד־פעמי בן 6 ספרות.</small><label>כתובת הדוא״ל של חשבון איש הצוות<input name="email" type="email" required dir="ltr"></label><label>תפקיד<select id="invite-role" name="role" required></select></label><button id="invite-submit" type="submit">יצירת קוד אישי</button><p id="invite-msg" class="status" role="status"></p><div id="invite-draft" class="line" hidden><output id="newcode" dir="auto"></output><a class="btn" id="invite-mail">פתיחת טיוטת מייל עם הקוד</a><button id="invite-whatsapp" type="button">העתקה לוואטסאפ</button><small>יש ללחוץ על שליחה בתוכנת המייל.</small></div><p id="whatsapp-status" class="status" role="status"></p><label id="whatsapp-message-field" hidden>הודעת הזמנה לצוות<textarea id="whatsapp-message" rows="6" readonly dir="auto"></textarea></label></form></section><p id="msg" class="status" role="status"></p>
+<section id="school-overview" class="school-overview">
+ <div class="overview-stack">
+  <article class="overview-panel weather-panel" aria-labelledby="weather-heading">
+   <h2 id="weather-heading">מזג האוויר במג׳אר</h2>
+   <p id="weather-status" role="status">טוען מזג אוויר…</p>
+   <button id="weather-retry" type="button" hidden>נסו שוב</button>
+   <div id="weather-values" hidden>
+    <div class="weather-reading">
+     <span id="weather-icon" class="weather-icon" aria-hidden="true"></span>
+     <div>
+      <strong id="weather-temperature" class="weather-temperature" dir="ltr"></strong>
+      <span id="weather-condition" class="weather-condition"></span>
+     </div>
+    </div>
+    <div class="weather-range">
+     <span>מקסימום<strong id="weather-high" dir="ltr"></strong></span>
+     <span>מינימום<strong id="weather-low" dir="ltr"></strong></span>
+    </div>
+    <div class="weather-meta">
+     <span>נכון לשעה <time id="weather-time"></time></span>
+     <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" lang="en">Open-Meteo</a>
+    </div>
+   </div>
+  </article>
+  <article class="overview-panel location-panel" aria-labelledby="location-heading">
+   <div>
+    <h2 id="location-heading">מיקום בית הספר</h2>
+    <p>ראס אלחביה, מג׳אר</p>
+   </div>
+   <a id="school-directions" class="btn" href="__SCHOOL_DIRECTIONS__" target="_blank" rel="noopener noreferrer">ניווט במפות</a>
+  </article>
+ </div>
+ <article class="overview-panel" aria-labelledby="calendar-heading">
+  <div class="calendar-header">
+   <h2 id="calendar-heading">לוח שנה</h2>
+   <button type="button" id="calendar-today">היום</button>
+  </div>
+  <div class="calendar-controls">
+   <button type="button" id="calendar-prev">חודש קודם</button>
+   <p id="calendar-month" class="calendar-month" aria-live="polite" tabindex="-1"></p>
+   <button type="button" id="calendar-next">חודש הבא</button>
+  </div>
+  <table class="calendar-table" aria-labelledby="calendar-month">
+   <thead><tr id="calendar-weekdays"></tr></thead>
+   <tbody id="calendar-dates"></tbody>
+  </table>
+ </article>
+</section>
+</main>
+<footer id="school-links" class="school-links" aria-labelledby="school-link-heading">
+ <h2 id="school-link-heading">קישורים שימושיים</h2>
+ <ul class="school-link-list">
+  <li><a href="https://www.oref.org.il/" target="_blank" rel="noopener noreferrer"><img src="__OREF_LOGO__" alt="" width="216" height="211" loading="lazy"><span>פיקוד העורף</span></a></li>
+  <li><a href="https://classroom.google.com/" target="_blank" rel="noopener noreferrer"><img src="__CLASSROOM_LOGO__" alt="" width="216" height="211" loading="lazy"><span lang="en">Google Classroom</span></a></li>
+  <li><a href="https://www.gtzfonet.org/" target="_blank" rel="noopener noreferrer"><img src="__TZAFONET_LOGO__" alt="" width="216" height="211" loading="lazy"><span>צפונט</span></a></li>
+ </ul>
+ <div id="school-feature-links" class="school-feature-links">
+  <a id="wellness-link" class="school-feature school-feature-wellness" href="/?section=healthy-living">
+   <strong>אורח חיים בריא</strong>
+  </a>
+  <a class="school-feature school-feature-virtual" href="https://my.edu.gov.il/home" target="_blank" rel="noopener noreferrer">
+   <img src="__VIRTUAL_SCHOOL__" alt="" width="177" height="159" loading="lazy" decoding="async">
+   <strong>בית הספר הווירטואלי</strong>
+  </a>
+ </div>
+</footer>
+<dialog id="material-reader" aria-labelledby="preview-title">
+ <header class="preview-header"><h2 id="preview-title" dir="auto"></h2><button id="preview-close" type="button" autofocus>סגירה</button></header>
+ <div class="preview-toolbar"><a id="preview-download" class="material-action">הורדה</a><a id="preview-direct" class="material-action" target="_blank" rel="noopener noreferrer" hidden>פתיחת PDF</a></div>
+ <div id="preview-content" class="preview-content" aria-live="polite"></div>
+</dialog>
+<dialog id="post-reader">
+ <div class="post-reader-actions"><button id="post-reader-close" type="button" autofocus>סגירה</button></div>
+ <div id="post-reader-content"></div>
+</dialog>
+<script type="module" src="/app.js"></script></html>

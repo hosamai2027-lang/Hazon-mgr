@@ -1,0 +1,75 @@
+{
+  "location": {
+    "latitude": 32.88084,
+    "longitude": 35.42986,
+    "timeZone": "Asia/Jerusalem"
+  },
+  "classes": [
+    {
+      "id": "1",
+      "name": "מסגרות",
+      "art": 1,
+      "photo": "metalworking.avif"
+    },
+    {
+      "id": "2",
+      "name": "נגרות",
+      "art": 2,
+      "photo": "woodworking.avif"
+    },
+    {
+      "id": "4",
+      "name": "עיצוב גרפי",
+      "art": 5
+    },
+    {
+      "id": "6",
+      "name": "יישומים גרפיים",
+      "art": 4,
+      "photo": "graphic-apps.avif"
+    },
+    {
+      "id": "7",
+      "name": "תקשוב",
+      "art": 6
+    },
+    {
+      "id": "8",
+      "name": "CNC",
+      "art": 7,
+      "photo": "cnc.avif"
+    }
+  ],
+  "subjects": [
+    "היסטוריה",
+    "עברית",
+    "English",
+    "ערבית",
+    "מתמטיקה",
+    "CNC",
+    "אזרחות",
+    "תקשוב",
+    "דת האסלאם",
+    "אומנות",
+    "דת נוצרית",
+    "تراث"
+  ],
+  "postSections": {
+    "news": "חדשות והודעות",
+    "social": "עובדת סוציאלית",
+    "counseling": "ייעוץ חינוכי"
+  },
+  "staffRoles": {
+    "teacher": "מורה",
+    "social": "עובדת סוציאלית",
+    "counseling": "יועץ או יועצת חינוכית"
+  },
+  "postAudiences": {
+    "all": "לתלמידים ולצוות",
+    "students": "לתלמידים",
+    "staff": "לצוות בלבד"
+  },
+  "legacyClassIds": {
+    "5": "1"
+  }
+}
