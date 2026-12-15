@@ -16,15 +16,10 @@ function materialRow(material, showSubject) {
  const description = element('div', undefined, 'material-description');
  const title = element('strong', material.title);
  title.dir = 'auto';
- description.append(title);
- if (!material.collection) {
-  const details = [classLabel(material.cls)];
-  if (showSubject) details.unshift(t(material.subject));
-  if (material.destination === 'exams' && tab !== 'exams') {
-   details.push(material.exam ? t('שאלון ') + material.exam : t('שאלון בגרות'));
-  }
-  description.append(element('span', details.join(' · '), 'meta'));
- }
+ const details = [classLabel(material.cls)];
+ if (showSubject) details.unshift(t(material.subject));
+ if (material.exam && tab !== 'exams') details.push(t('שאלון ') + material.exam);
+ description.append(title, element('span', details.join(' · '), 'meta'));
 
  const actions = element('div', undefined, 'material-actions');
  const fileUrl = '/file/' + material.id;
@@ -51,29 +46,6 @@ function materialList(materials, showSubject = false) {
  return list;
 }
 
-function renderTeacherMaterials() {
- const section = $('teacher-materials');
- const managingWellness = wellnessUploadMode();
- section.hidden = !state.teacherOnly && !managingWellness;
- if (section.hidden) return;
- $('teacher-materials-heading').textContent = t(managingWellness ? 'החומרים במדור' : 'החומרים שהעליתי');
- const materials = managingWellness ? state.wellnessMaterials : state.materials;
- $('teacher-material-list').replaceChildren(materials.length
-  ? materialList(materials, true)
-  : element('p', t('עדיין לא העלית חומרים.'), 'card'));
-}
-
-function renderWellnessPage() {
- const page = $('wellness-page');
- page.hidden = tab !== 'wellness';
- if (page.hidden) return;
- const list = $('wellness-files');
- const materials = state?.wellnessMaterials ?? [];
- const message = !state
-  ? failed ? 'לא ניתן לטעון את המאגר כרגע. אפשר לרענן ולנסות שוב.' : 'טוען חומרים…'
-  : 'עדיין לא נוספו חומרים למדור.';
- list.replaceChildren(materials.length ? materialList(materials) : element('p', t(message), 'card'));
-}
 function groupMaterials(materials, field) {
  const groups = new Map();
  for (const material of materials) {
@@ -87,14 +59,15 @@ function groupMaterials(materials, field) {
 function renderSubjectTabs() {
  const root = $('subject-tabs');
  if (tab !== 'library') return;
- const subjects = [...availableSubjects(true), ''];
+ const current = $('fs').value;
+ const subjects = ['', ...availableSubjects()];
  root.replaceChildren(...subjects.map(subject => {
   const button = element('button', t(subject || 'כל המקצועות'), 'subject-tab');
   button.type = 'button';
-  button.setAttribute('aria-pressed', String(activeSubject === subject));
+  button.setAttribute('aria-pressed', String(current === subject));
   button.setAttribute('aria-controls', 'results');
   button.onclick = () => {
-   activeSubject = subject;
+   $('fs').value = subject;
    render();
    root.querySelector('[aria-pressed="true"]').focus({preventScroll: true});
   };
@@ -104,11 +77,11 @@ function renderSubjectTabs() {
 
 function renderMaterials() {
  renderSubjectTabs();
- const track = tab === 'library' ? activeTrack : 'all';
- const subject = tab === 'library' ? activeSubject : '';
+ const track = $('fc').value;
+ const subject = $('fs').value;
  const query = $('q').value.trim().toLowerCase();
  const matched = state.materials.filter(material =>
-  material.destination === tab &&
+  (tab !== 'exams' || material.exam) &&
   (track === 'all' || material.cls === 'all' || material.cls === track) &&
   (!subject || material.subject === subject) &&
   [material.title, material.exam, material.subject, t(material.subject), classLabel(material.cls)]
@@ -133,7 +106,7 @@ function renderMaterials() {
     if (details.open) openExamGroups.add(exam);
     else openExamGroups.delete(exam);
    });
-   const summary = element('summary', exam ? t('שאלון ') + exam : t('שאלונים ללא מספר'));
+   const summary = element('summary', t('שאלון ') + exam);
    details.append(summary, materialList(materials, true));
    root.append(details);
   }
@@ -155,51 +128,6 @@ function updateUploadType() {
   $('upload-' + name).required = enabled;
   $('upload-' + name).disabled = !enabled;
  }
-}
-
-function updateUploadDestination() {
- const exams = $('upload-destination').value === 'exams';
- $('upload-exam-field').hidden = !exams;
- $('upload-exam').disabled = !exams;
-}
-
-let gameLinkNotice = '';
-function renderThinkingGames() {
- const page = $('thinking-games');
- page.hidden = tab !== 'games';
- if (page.hidden) return;
- $('game-link-form').hidden = !state?.canAddGames;
- $('games-staff-back').hidden = !state?.canAddGames;
- $('game-link-status').textContent = t(gameLinkNotice);
- const materials = state?.games ?? [];
- const message = !state
-  ? failed ? 'לא ניתן לטעון את המאגר כרגע. אפשר לרענן ולנסות שוב.' : 'טוען חומרים…'
-  : 'עדיין לא נוספו קישורים למשחקים.';
- $('game-link-list').replaceChildren(materials.length ? materialList(materials) : element('p', t(message), 'card'));
-}
-
-function bindThinkingGames() {
- $('game-link-form').onsubmit = async event => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const button = form.querySelector('button[type="submit"]');
-  const fields = new FormData(form);
-  fields.set('collection', gamesCollection);
-  button.disabled = true;
-  gameLinkNotice = '';
-  renderThinkingGames();
-  try {
-   await request('/api/upload', 'POST', fields);
-   form.reset();
-   await refresh();
-   gameLinkNotice = 'הקישור נוסף למשחקי חשיבה.';
-  } catch (error) {
-   gameLinkNotice = error.message;
-  } finally {
-   renderThinkingGames();
-   button.disabled = false;
-  }
- };
 }
 
 let libraryNotice = '';
@@ -230,13 +158,10 @@ function trashButton(material, restore) {
 function renderTrash() {
  const notice = t(libraryNotice);
  $('library-notice').textContent = notice;
- $('game-list-notice').textContent = notice;
  $('trash-notice').textContent = notice;
- $('teacher-materials-notice').textContent = notice;
  $('materials-trash').hidden = !state?.teacher;
  const list = $('trash-list');
- const managingWellness = wellnessUploadMode();
- const removed = (state?.removedMaterials ?? []).filter(item => (item.collection === wellnessCollection) === managingWellness);
+ const removed = state?.removedMaterials ?? [];
  if (!removed.length) {
   list.replaceChildren(element('p', t('סל המחיקה ריק.')));
   return;

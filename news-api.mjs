@@ -3,39 +3,17 @@ const staffRoles = Object.keys(catalog.staffRoles);
 const postAudiences = Object.keys(catalog.postAudiences);
 const imageExtensions = new Set(['png', 'jpg', 'jpeg', 'webp']);
 const maxAttachmentSize = 15 * 1024 * 1024;
-const postIdFormat = /^\d{13}-[a-f0-9-]{36}$/;
 
 function publishingSections(role) {
-  return role === 'admin' ? postSections : [];
+  if (role === 'admin') return postSections;
+  return {teacher: ['news'], social: ['social'], counseling: ['counseling']}[role] ?? [];
 }
 
 function canReadPost(audience, role) {
   return audience !== 'staff' || Boolean(role);
 }
 
-function postForViewer(post, actor) {
-  const {owner, ...visiblePost} = post;
-  return {...visiblePost, canDelete: actor.isAdmin};
-}
-
-async function removePost(request, bucket) {
-  const data = await request.json().catch(() => null);
-  const {section, id} = data ?? {};
-  if (!postSections.includes(section) || typeof id !== 'string' || !postIdFormat.test(id)) {
-    return json({error: 'בקשה לא תקינה'}, 400);
-  }
-  const key = 'posts/' + section + '/' + id;
-  const post = await read(bucket, key);
-  if (!post) return json({error: 'ההודעה אינה זמינה'}, 404);
-  if (!post.deletedAt) {
-    post.deletedAt = new Date().toISOString();
-    await bucket.put(key, JSON.stringify(post), {customMetadata: {audience: post.audience, deleted: '1'}});
-  }
-  return json({ok: true});
-}
-
-async function schoolPosts(request, bucket, role, actor) {
-  if (role === 'teacher') return json({error: 'אין הרשאה לפעולה'}, 403);
+async function schoolPosts(request, bucket, role) {
   const url = new URL(request.url);
   if (url.pathname === '/api/posts' && request.method === 'GET') {
     const section = url.searchParams.get('section');
@@ -44,18 +22,9 @@ async function schoolPosts(request, bucket, role, actor) {
       return json({error: 'בקשה לא תקינה'}, 400);
     }
     const page = await bucket.list({prefix: 'posts/' + section + '/', cursor, limit: 12, include: ['customMetadata']});
-    const readable = page.objects.filter(item =>
-      item.customMetadata?.deleted !== '1' && canReadPost(item.customMetadata?.audience, role)
-    );
+    const readable = page.objects.filter(item => canReadPost(item.customMetadata?.audience, role));
     const posts = await Promise.all(readable.map(item => read(bucket, item.key)));
-    const visiblePosts = posts.filter(post => post && !post.deletedAt && canReadPost(post.audience, role));
-    return json({posts: visiblePosts.map(post => postForViewer(post, actor)), cursor: page.truncated ? page.cursor : null});
-  }
-
-  if (url.pathname === '/api/delete-post' && request.method === 'POST') {
-    return actor.isAdmin
-      ? removePost(request, bucket)
-      : json({error: 'אין הרשאה לפעולה'}, 403);
+    return json({posts: posts.filter(post => post && canReadPost(post.audience, role)), cursor: page.truncated ? page.cursor : null});
   }
 
   if (url.pathname === '/api/publish-post' && request.method === 'POST') {
@@ -85,18 +54,18 @@ async function schoolPosts(request, bucket, role, actor) {
       attachment = {name: file.name.slice(-100), ext};
       await bucket.put('post-files/' + section + '/' + id, file.stream());
     }
-    const post = {id, section, audience, title, body, date: now.toISOString(), attachment, owner: actor.user};
+    const post = {id, section, audience, title, body, date: now.toISOString(), attachment};
     await bucket.put('posts/' + section + '/' + id, JSON.stringify(post), {customMetadata: {audience}});
-    return json({ok: true, post: postForViewer(post, actor)});
+    return json({ok: true});
   }
 
   if (url.pathname.startsWith('/post-file/') && request.method === 'GET') {
     const [, , section, id, extra] = url.pathname.split('/');
-    if (extra !== undefined || !postSections.includes(section) || !postIdFormat.test(id)) {
+    if (extra !== undefined || !postSections.includes(section) || !/^\d{13}-[a-f0-9-]{36}$/.test(id)) {
       return new Response(null, {status: 404});
     }
     const post = await read(bucket, 'posts/' + section + '/' + id);
-    if (!post?.attachment || post.deletedAt || !canReadPost(post.audience, role)) return new Response(null, {status: 404});
+    if (!post?.attachment || !canReadPost(post.audience, role)) return new Response(null, {status: 404});
     const object = await bucket.get('post-files/' + section + '/' + id);
     if (!object) return new Response(null, {status: 404});
     const {ext, name} = post.attachment;

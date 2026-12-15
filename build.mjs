@@ -1,19 +1,10 @@
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-let html=fs.readFileSync('portal.html','utf8'),client=fs.readFileSync('material-preview.js','utf8')+'\n'+fs.readFileSync('library-client.js','utf8')+'\n'+fs.readFileSync('news-client.js','utf8')+'\n'+fs.readFileSync('daily-client.js','utf8')+'\n'+fs.readFileSync('client.js','utf8'),api=fs.readFileSync('invite-api.mjs','utf8')+'\n'+fs.readFileSync('api.mjs','utf8')+'\n'+fs.readFileSync('news-api.mjs','utf8');
+let html=fs.readFileSync('portal.html','utf8'),client=fs.readFileSync('material-preview.js','utf8')+'\n'+fs.readFileSync('library-client.js','utf8')+'\n'+fs.readFileSync('news-client.js','utf8')+'\n'+fs.readFileSync('client.js','utf8'),api=fs.readFileSync('invite-api.mjs','utf8')+'\n'+fs.readFileSync('api.mjs','utf8')+'\n'+fs.readFileSync('news-api.mjs','utf8');
 html=html.replace('__WORKSHOP__','data:image/webp;base64,'+fs.readFileSync('workshop.webp').toString('base64'));
 const school = JSON.parse(fs.readFileSync('school.json', 'utf8'));
-client = fs.readFileSync('teacher-login-client.js', 'utf8') + '\n' + client;
-api += '\n' + fs.readFileSync('teacher-login-api.mjs', 'utf8');
-const {latitude, longitude} = school.location;
-html = html.replace('__SCHOOL_DIRECTIONS__', 'https://www.google.com/maps/dir/?api=1&amp;destination=' + encodeURIComponent(latitude + ',' + longitude));
 const inlineAvif = name => 'data:image/avif;base64,' + fs.readFileSync(name).toString('base64');
 html = html.replace('__LOGO__', inlineAvif('school-logo.avif'));
-html = html.replace('__OREF_LOGO__', inlineAvif('oref-logo.avif'));
-html = html.replace('__CLASSROOM_LOGO__', inlineAvif('classroom-logo.avif'));
-html = html.replace('__TZAFONET_LOGO__', inlineAvif('tzafonet-logo.avif'));
-html = html.replace('__HEALTHY_LIVING__', 'data:image/webp;base64,' + fs.readFileSync('healthy-living.webp').toString('base64'));
-html = html.replace('__VIRTUAL_SCHOOL__', 'data:image/jpeg;base64,' + fs.readFileSync('virtual-school-official.jpg').toString('base64'));
 const trackCards = school.classes.map(({id, name, art, photo}) => {
   const visual = photo ? '<img class="track-photo" alt="" src="' + inlineAvif(photo) + '">' : '<span aria-hidden="true" class="art art' + art + '"></span>';
   return '<button type="button" class="subject" data-class-id="' + id + '">' + visual + '<strong>' + name + '</strong></button>';

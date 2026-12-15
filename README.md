@@ -25,22 +25,4 @@ dist/
     └── index.js
 ```
 
-## Staff invitation email
-
-Set `RESEND_API_KEY` as a runtime secret and `STAFF_EMAIL_FROM` to a sender
-from a verified Resend domain, then redeploy. The admin invitation form sends
-a six-digit code to the staff member's registered address. The staff member
-signs in with that address to activate the invitation. Without an email
-connection, the form creates a code and a draft for manual delivery.
-
-## Teacher sign-in by email
-
-Set `TEACHER_EMAIL_FROM` to the school's Gmail address. Add `GMAIL_CLIENT_ID`,
-`GMAIL_CLIENT_SECRET`, and `GMAIL_REFRESH_TOKEN` for that mailbox using Google's
-offline OAuth access and the `https://www.googleapis.com/auth/gmail.send` scope.
-Store the client secret and refresh token as runtime secrets. Also set a random
-`TEACHER_LOGIN_SECRET` of at least 32 characters as a runtime secret, then redeploy.
-The teacher email form enables when these values are present. The administrator
-continues to use the existing account sign-in and approves teachers by email.
-
 `dist/server/index.js` is an ES module with a default export containing `fetch(request, env, ctx)`. Edit `worker/index.js`, not the generated file under `dist/`.
