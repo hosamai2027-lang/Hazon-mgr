@@ -1,1 +1,12 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","framework":null,"buildCommand":"npm run build"}
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "destination": "https://school-studio-6class-4f27.middleparakeet32.chatgpt.site/:path*",
+      "permanent": false
+    }
+  ]
+}
