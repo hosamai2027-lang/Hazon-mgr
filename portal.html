@@ -401,7 +401,39 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  <strong>אורח חיים בריא</strong>
 </a>
 <form id="invite" class="card" hidden><h3>הרשאה לאיש צוות</h3><small id="invite-help">קוד אישי חד־פעמי בן 6 ספרות.</small><label>כתובת הדוא״ל של חשבון איש הצוות<input name="email" type="email" required dir="ltr"></label><label>תפקיד<select id="invite-role" name="role" required></select></label><button id="invite-submit" type="submit">יצירת קוד אישי</button><p id="invite-msg" class="status" role="status"></p><div id="invite-draft" class="line" hidden><output id="newcode" dir="auto"></output><a class="btn" id="invite-mail">פתיחת טיוטת מייל עם הקוד</a><button id="invite-whatsapp" type="button">העתקה לוואטסאפ</button><small>יש ללחוץ על שליחה בתוכנת המייל.</small></div><p id="whatsapp-status" class="status" role="status"></p><label id="whatsapp-message-field" hidden>הודעת הזמנה לצוות<textarea id="whatsapp-message" rows="6" readonly dir="auto"></textarea></label></form></section><p id="msg" class="status" role="status"></p>
-<section id="school-overview" class="school-overview">
+</main>
+<article class="overview-panel location-panel" aria-labelledby="location-heading">
+ <div>
+  <h2 id="location-heading">מיקום בית הספר</h2>
+  <p>ראס אלחביה, מג׳אר</p>
+ </div>
+ <a id="school-directions" class="btn" href="__SCHOOL_DIRECTIONS__" target="_blank" rel="noopener noreferrer">ניווט במפות</a>
+</article>
+<footer id="school-links" class="school-links" aria-labelledby="school-link-heading">
+ <h2 id="school-link-heading">קישורים שימושיים</h2>
+ <ul class="school-link-list">
+  <li><a href="https://www.oref.org.il/" target="_blank" rel="noopener noreferrer"><img src="__OREF_LOGO__" alt="" width="216" height="211" loading="lazy"><span>פיקוד העורף</span></a></li>
+  <li><a href="https://classroom.google.com/" target="_blank" rel="noopener noreferrer"><img src="__CLASSROOM_LOGO__" alt="" width="216" height="211" loading="lazy"><span lang="en">Google Classroom</span></a></li>
+  <li><a href="https://www.gtzfonet.org/" target="_blank" rel="noopener noreferrer"><img src="__TZAFONET_LOGO__" alt="" width="216" height="211" loading="lazy"><span>צפונט</span></a></li>
+ </ul>
+ <div id="school-feature-links" class="school-feature-links">
+  <a id="wellness-link" class="school-feature school-feature-wellness" href="/?section=healthy-living">
+   <strong>אורח חיים בריא</strong>
+  </a>
+  <figure class="event-album" aria-labelledby="event-name">
+ <div class="event-stage">__PARENTS_DAY__</div>
+ <figcaption><time datetime="2026-12-12" dir="ltr">12.12.2026</time>
+ <h2 id="event-name">יום הורים בבית ספר מפתן חזון מגאר</h2>
+ <div class="event-toolbar"><span id="event-count" dir="ltr">1 / 6</span><div>
+ <button type="button" id="event-prev">‹</button><button type="button" id="event-play">Ⅱ</button><button type="button" id="event-next">›</button>
+ </div></div></figcaption></figure>
+  <a class="school-feature school-feature-virtual" href="https://my.edu.gov.il/home" target="_blank" rel="noopener noreferrer">
+   <img src="__VIRTUAL_SCHOOL__" alt="" width="177" height="159" loading="lazy" decoding="async">
+   <strong>בית הספר הווירטואלי</strong>
+  </a>
+ </div>
+</footer>
+<section id="school-overview" class="school-overview" aria-label="מזג אוויר ולוח שנה">
  <div class="overview-stack">
   <article class="overview-panel weather-panel" aria-labelledby="weather-heading">
    <h2 id="weather-heading">מזג האוויר במג׳אר</h2>
@@ -424,13 +456,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
      <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" lang="en">Open-Meteo</a>
     </div>
    </div>
-  </article>
-  <article class="overview-panel location-panel" aria-labelledby="location-heading">
-   <div>
-    <h2 id="location-heading">מיקום בית הספר</h2>
-    <p>ראס אלחביה, מג׳אר</p>
-   </div>
-   <a id="school-directions" class="btn" href="__SCHOOL_DIRECTIONS__" target="_blank" rel="noopener noreferrer">ניווט במפות</a>
   </article>
  </div>
  <article class="overview-panel" aria-labelledby="calendar-heading">
@@ -456,31 +481,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   </details><p id="calendar-status" role="status"></p>
  </article>
 </section>
-</main>
-<footer id="school-links" class="school-links" aria-labelledby="school-link-heading">
- <h2 id="school-link-heading">קישורים שימושיים</h2>
- <ul class="school-link-list">
-  <li><a href="https://www.oref.org.il/" target="_blank" rel="noopener noreferrer"><img src="__OREF_LOGO__" alt="" width="216" height="211" loading="lazy"><span>פיקוד העורף</span></a></li>
-  <li><a href="https://classroom.google.com/" target="_blank" rel="noopener noreferrer"><img src="__CLASSROOM_LOGO__" alt="" width="216" height="211" loading="lazy"><span lang="en">Google Classroom</span></a></li>
-  <li><a href="https://www.gtzfonet.org/" target="_blank" rel="noopener noreferrer"><img src="__TZAFONET_LOGO__" alt="" width="216" height="211" loading="lazy"><span>צפונט</span></a></li>
- </ul>
- <div id="school-feature-links" class="school-feature-links">
-  <a id="wellness-link" class="school-feature school-feature-wellness" href="/?section=healthy-living">
-   <strong>אורח חיים בריא</strong>
-  </a>
-  <figure class="event-album" aria-labelledby="event-name">
- <div class="event-stage">__PARENTS_DAY__</div>
- <figcaption><time datetime="2026-12-12" dir="ltr">12.12.2026</time>
- <h2 id="event-name">יום הורים בבית ספר מפתן חזון מגאר</h2>
- <div class="event-toolbar"><span id="event-count" dir="ltr">1 / 6</span><div>
- <button type="button" id="event-prev">‹</button><button type="button" id="event-play">Ⅱ</button><button type="button" id="event-next">›</button>
- </div></div></figcaption></figure>
-  <a class="school-feature school-feature-virtual" href="https://my.edu.gov.il/home" target="_blank" rel="noopener noreferrer">
-   <img src="__VIRTUAL_SCHOOL__" alt="" width="177" height="159" loading="lazy" decoding="async">
-   <strong>בית הספר הווירטואלי</strong>
-  </a>
- </div>
-</footer>
 <dialog id="material-reader" aria-labelledby="preview-title">
  <header class="preview-header"><h2 id="preview-title" dir="auto"></h2><button id="preview-close" type="button" autofocus>סגירה</button></header>
  <div class="preview-toolbar"><a id="preview-download" class="material-action">הורדה</a><a id="preview-direct" class="material-action" target="_blank" rel="noopener noreferrer" hidden>פתיחת PDF</a></div>
