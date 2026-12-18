@@ -173,6 +173,50 @@ details .material-list{margin-block-start:12px}
 @media(prefers-reduced-motion:reduce){.school-feature img{transition:none}}
 
 .school-link-list img{display:block;width:64px;height:64px;max-width:100%;object-fit:contain;border-radius:8px}
+/* Hazon color refresh */
+:root{color-scheme:light;--page:#f3f7fb;--ink:#173347;--muted:#587281;--surface:#fff;--line:#d6e3ec;--brand:#126d70;--brand-deep:#143d56;--brand-hover:#0e5a63;--brand-soft:#e9f5f3;--accent:#f4bd50;--button-ink:#24475b}
+body{background:radial-gradient(ellipse at 8% 0%,rgba(82,151,190,.12),transparent 32rem),var(--page);color:var(--ink)}
+.logo{background:var(--brand-deep)}
+button,a.btn{background:var(--surface);border-color:var(--line);color:var(--button-ink);box-shadow:0 2px 8px rgba(23,51,71,.05);transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease}
+button:hover:not(:disabled),a.btn:hover{border-color:#90b8c6;box-shadow:0 6px 16px rgba(23,51,71,.1)}
+button[aria-pressed=true],button.primary,.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 5px 14px rgba(18,109,112,.18)}
+button[aria-pressed=true]:hover,button.primary:hover,.btn.primary:hover{background:var(--brand-hover);border-color:var(--brand-hover)}
+.hero{background:radial-gradient(ellipse at 85% 15%,rgba(89,199,181,.22),transparent 34%),linear-gradient(125deg,#143d56 0%,#155e70 54%,#0f7772 100%);box-shadow:0 18px 42px rgba(20,61,86,.17)}
+.hero p{color:#dceff0}
+.heroAction{background:var(--accent);color:#263b49;box-shadow:0 7px 18px rgba(10,35,46,.2)}
+.heroAction:hover{background:#ffd36d}
+input,select,textarea{border-color:#c5d5df;background:#fff;color:var(--ink)}
+.card,details,.overview-panel,.material-list,.school-link-list a{border-color:var(--line);box-shadow:0 5px 18px rgba(22,58,80,.045)}
+.grid img,.preview-content{background:#f0f5f8}
+.meta,small,.post-meta,.weather-meta,.location-panel p,.calendar-table thead{color:var(--muted)}
+.hint{color:#496575}
+.status{color:#8b5207}
+a,.news-ticker-open{color:#126875}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-color:#13818a}
+.weather-panel{background:linear-gradient(145deg,#e5f2f8,#f8fbfd 72%);border-color:#c6dce8}
+.weather-icon{border-color:#d1e2eb;background:#fff}
+.weather-temperature{color:#126d70}
+.support-card{background:#eaf6f3;border-color:#c3e0da}
+.support-card:hover{border-color:#4b9a94}
+.support-icon{background:#167671}
+.support-icon.guidance{background:#4d6596}
+.support-card:last-child{background:#eff3ff;border-color:#d6def1}
+.news-ticker{background:#e9f5f3;border-color:#c5e0db}
+.news-ticker-label{background:#126d70;border-color:#126d70;color:#fff}
+.news-ticker-label:hover{background:#0e5a63}
+.news-ticker-item time{color:#587281}
+.calendar-table [aria-current=date]{background:#126d70;color:#fff}
+.material-row+.material-row{border-color:#e0e8ee}
+.material-action{border-color:#c1d2dd}
+.material-action:hover,.school-link-list a:hover{background:#edf6f7;border-color:#91b9c8}
+.file-type{background:#e8f1f7;color:#294e65}
+.subject[aria-pressed=true]{outline-color:#e3a72e}
+.student-view-banner{background:#e9f5f3;border-color:#c5e0db}
+.staff-gate{border-top-color:#126d70}
+.school-feature{background:#143d56}
+.school-links{border-top-color:var(--line)}
+.post-delete{color:#9a423d}
+@media(prefers-reduced-motion:reduce){button,a.btn{transition:none}}
 </style><header class="bar"><strong class="brand"><span class="logo" aria-hidden="true">מ</span>מפתן חזון</strong><div class="header-actions line"><a id="teacher-entry" class="btn primary" href="/?section=staff">כניסת מורים</a><div class="line" role="group" aria-label="עברית / العربية"><button type="button" lang="he" data-lang="he">עברית</button><button type="button" lang="ar" data-lang="ar">العربية</button></div></div></header><main>
 <div id="public-portal">
 <aside id="news-ticker" class="news-ticker" aria-labelledby="news-ticker-label">
