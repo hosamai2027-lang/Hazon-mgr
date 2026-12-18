@@ -394,6 +394,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  <button id="teacher-cookie-signout" type="button" hidden>יציאה מחשבון המורה</button>
  <a id="staff-signout" href="/signout-with-chatgpt?return_to=%2F" target="_top" class="btn" hidden>יציאה מחשבון המורה</a>
 </div>
+<section id="calendar-manager" class="card" aria-labelledby="calendar-manager-heading" hidden>
+ <h3 id="calendar-manager-heading">ניהול לוח השנה</h3>
+ <p>האירועים שתוסיפו כאן יוצגו לתלמידים בלוח השנה. רק מנהל האתר יכול לערוך אותם.</p>
+ <ul id="calendar-manager-items" class="calendar-items"></ul>
+ <details id="calendar-editor" class="calendar-editor"><summary>הוספה ללוח השנה</summary>
+  <form id="calendar-entry"><input type="hidden" name="id"><label>תאריך<input name="date" type="date" required></label>
+   <label>סוג הסימון<select name="kind"><option value="closed">אין לימודים</option><option value="event">אירוע</option></select></label>
+   <label>צבע הסימון<select name="color"><option value="coral">אלמוג</option><option value="blue">כחול</option><option value="green">ירוק</option><option value="gold">זהב</option></select></label>
+   <label>תיאור<input name="title" maxlength="140"></label><button>שמירה בלוח השנה</button><button type="button" id="calendar-cancel" hidden>ביטול עריכה</button>
+  </form>
+ </details><p id="calendar-status" role="status"></p>
+</section>
 <form id="upload" class="card" hidden><h3 id="upload-heading">הוספת חומר לימוד או שאלון בגרות</h3><label>שם החומר<input name="title" maxlength="90" required></label><fieldset id="upload-general-fields"><label>לאיזו לשונית לפרסם?<select id="upload-destination" name="destination" required>
  <option value="" selected disabled>בחרו לשונית</option>
  <option value="library">חומרי לימוד</option>
@@ -482,12 +494,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
    <tbody id="calendar-dates"></tbody>
   </table>
   <ul id="calendar-items" class="calendar-items"></ul>
-  <details id="calendar-editor" class="calendar-editor" hidden><summary>הוספה ללוח השנה</summary>
-   <form id="calendar-entry"><input type="hidden" name="id"><label>תאריך<input name="date" type="date" required></label>
-   <label>סוג הסימון<select name="kind"><option value="closed">אין לימודים</option><option value="event">אירוע</option></select></label>
-   <label>צבע הסימון<select name="color"><option value="coral">אלמוג</option><option value="blue">כחול</option><option value="green">ירוק</option><option value="gold">זהב</option></select></label>
-   <label>תיאור<input name="title" maxlength="140"></label><button>שמירה בלוח השנה</button><button type="button" id="calendar-cancel" hidden>ביטול עריכה</button></form>
-  </details><p id="calendar-status" role="status"></p>
  </article>
 </section>
 <article class="overview-panel location-panel" aria-labelledby="location-heading">
