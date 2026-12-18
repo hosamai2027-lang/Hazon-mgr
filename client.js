@@ -1,9 +1,20 @@
 const $ = id => document.getElementById(id);
+const schoolClock = $('school-clock');
+const schoolClockFormatter = new Intl.DateTimeFormat('he-IL', {
+ timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+});
+function updateSchoolClock() {
+ const now = new Date();
+ schoolClock.textContent = schoolClockFormatter.format(now);
+ schoolClock.dateTime = now.toISOString();
+}
+updateSchoolClock();
+setInterval(updateSchoolClock, 1000);
 const viewParams = new URLSearchParams(location.search);
 const studentPreview = viewParams.get('view') === 'student';
 const section = viewParams.get('section');
 const teacherEntry = !studentPreview && section === 'staff';
-const schoolAccountEntry = false;
+const schoolAccountEntry = viewParams.get('account') === 'school';
 const wellnessCollection = 'healthy-living';
 const gamesCollection = 'thinking-games';
 const gamesRoute = section === gamesCollection;
@@ -32,7 +43,32 @@ while(walker.nextNode()){
  const node=walker.currentNode;
  if(!node.parentElement?.closest('[data-lang]') && Object.hasOwn(arabic,node.data)) staticTexts.push([node,node.data]);
 }
+const slides = [...document.querySelectorAll('.event-slide')];
+let slideIndex = 0;
+let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let slideTimer;
+function showEventSlide(step = 0) {
+ slideIndex = (slideIndex + step + slides.length) % slides.length;
+ slides.forEach((slide,index) => {
+  slide.hidden = index !== slideIndex;
+  slide.alt = t(slide.dataset.description);
+ });
+ $('event-count').textContent = (slideIndex+1) + ' / ' + slides.length;
+ for (const [id,label] of [['prev','התמונה הקודמת'],['next','התמונה הבאה'],['play',playing ? 'עצירת המצגת' : 'הפעלת המצגת']]) {
+  const button = $('event-'+id);
+  button.setAttribute('aria-label',t(label));
+  button.title=t(label);
+ }
+ $('event-play').textContent = playing ? 'Ⅱ' : '▶';
+ clearTimeout(slideTimer);
+ if (playing && !document.hidden && !teacherEntry) slideTimer=setTimeout(()=>showEventSlide(1),6000);
+}
+$('event-prev').onclick=()=>{playing=false;showEventSlide(-1)};
+$('event-next').onclick=()=>{playing=false;showEventSlide(1)};
+$('event-play').onclick=()=>{playing=!playing;showEventSlide()};
+document.addEventListener('visibilitychange',()=>showEventSlide());
 function applyLanguage(){
+ showEventSlide();
  document.documentElement.lang=language;
  $('student-view-banner').hidden = !studentPreview;
  if (studentPreview || teacherEntry) document.title = t(studentPreview ? 'תצוגת תלמיד' : 'תצוגת מורה') + ' | ' + t('מפתן חזון');
@@ -156,10 +192,9 @@ function renderStaffAccess() {
  $('staff-gate').hidden = !showGate;
  $('staff').hidden = !openingStaff || !staff;
  const emailLogin = Boolean(state?.teacherEmailLogin);
- $('signin').hidden = Boolean(state?.signed);
+ $('signin').hidden = Boolean(state?.signed && (!emailLogin || schoolAccountEntry));
  $('activate').hidden = !state?.signed || staff || (emailLogin && !schoolAccountEntry);
- $('staff-signin-copy').hidden = true;
- $('staff-signin').hidden = true;
+ $('staff-signin-copy').hidden = emailLogin;
  $('staff-signin').textContent = t(emailLogin ? 'כניסת מנהל וצוות' : 'התחברות לחשבון המורה');
  const staffReturn = wellnessRoute ? wellnessStaffPath : '/?section=staff';
  $('staff-signin').href = '/signin-with-chatgpt?return_to=' +
@@ -220,6 +255,7 @@ function render() {
 }
 async function refresh() {
  state = await request('/api/state');
+ renderSchoolCalendar();
  if ((state.teacherOnly && (!gamesRoute || !state.canAddGames)) || (tab === 'wellness' && state.teacher)) tab = 'staff';
  populateMenus();
  publisherMenus();
@@ -250,12 +286,8 @@ $('invite').onsubmit = async event => {
  $('whatsapp-message-field').hidden = true;
  refreshNotices();
  try {
-  const approveEmail = state.teacherEmailLogin;
-  const response = await request(approveEmail ? '/api/teacher/approve' : '/api/invite', 'POST',
-   JSON.stringify({...fields, sendEmail: state.emailInvites}));
-  if (approveEmail) {
-   lastInviteNotice = 'כתובת המייל אושרה. המורה יכול לבקש קוד ממסך הכניסה.';
-  } else if (response.emailSubmitted) {
+  const response = await request('/api/invite','POST', JSON.stringify({...fields, sendEmail:state.emailInvites}));
+  if (response.emailSubmitted) {
    lastInviteNotice = 'קוד ההפעלה נשלח למייל.';
   } else {
    lastInvite = {email: fields.email, code: response.code};
@@ -271,9 +303,9 @@ $('invite').onsubmit = async event => {
  }
 };
 function renderStaffInviteAction() {
- const approveEmail = state?.teacherEmailLogin;
- $('invite-help').textContent = t(approveEmail ? 'הזינו את כתובת המייל של המורה כדי לאפשר לו לקבל קוד בכניסה.' : 'קוד אישי חד־פעמי בן 6 ספרות.');
- $('invite-submit').textContent = t(approveEmail ? 'אישור כתובת המייל' : state?.emailInvites ? 'שליחת קוד במייל' : 'יצירת קוד אישי');
+ const annual = $('invite-role').value === 'teacher';
+ $('invite-help').textContent = t(annual ? 'קוד אישי למימוש תוך 7 ימים. הרשאת המורה תקפה לשנה ממימוש הקוד.' : 'קוד אישי חד־פעמי בן 6 ספרות.');
+ $('invite-submit').textContent = t(state?.emailInvites ? 'שליחת קוד במייל' : 'יצירת קוד אישי');
 }
 $('invite-role').onchange = renderStaffInviteAction;
 render();
