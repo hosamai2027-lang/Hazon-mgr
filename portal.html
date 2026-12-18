@@ -264,6 +264,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .school-links{border-top-color:var(--line)}
 .post-delete{color:#9a423d}
 @media(prefers-reduced-motion:reduce){button,a.btn{transition:none}}
+.school-link-list{grid-template-columns:repeat(5,minmax(0,1fr));max-width:1120px;gap:8px}
+.school-link-list a{flex-direction:row;align-items:center;justify-content:center;gap:8px;min-height:64px;padding:8px;text-align:center}
+.school-link-list img{width:44px;height:44px;flex:0 0 44px}
+.school-link-list .school-feature{display:flex;grid-template:none;aspect-ratio:auto;min-height:64px;align-items:center;justify-content:center;gap:8px;padding:8px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--brand-deep);text-align:center}
+.school-link-list .school-feature::after{content:none}
+.school-link-list .school-feature strong{padding:0;color:inherit;font-size:.9rem;line-height:1.25}
+.school-link-list .school-feature-wellness::before{display:block;grid-area:auto;align-self:auto;flex:0 0 44px;width:44px;height:44px;border-radius:8px;background:url(__HEALTHY_LIVING__) center/cover}
+.school-link-list .school-feature-virtual img{width:44px;height:44px;object-fit:contain;border-radius:8px;background:#f1e8ef}
+.school-feature-links{grid-template-columns:minmax(0,1fr);justify-items:center}
+.school-feature-links .event-album{grid-column:1;width:min(100%,360px)}
+@media(max-width:780px){.school-link-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.school-link-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.school-link-list a,.school-link-list .school-feature{min-height:58px;padding:7px}.school-link-list img,.school-link-list .school-feature-wellness::before,.school-link-list .school-feature-virtual img{width:38px;height:38px;flex-basis:38px}}
 </style><header class="bar"><strong class="brand"><span class="logo" aria-hidden="true">מ</span>מפתן חזון</strong><div class="header-actions line"><a id="teacher-entry" class="btn primary" href="/?section=staff">כניסת מורים</a><div class="line" role="group" aria-label="עברית / العربية"><button type="button" lang="he" data-lang="he">עברית</button><button type="button" lang="ar" data-lang="ar">العربية</button></div></div></header><main>
 <div id="public-portal">
 <aside id="news-ticker" class="news-ticker" aria-labelledby="news-ticker-label">
@@ -402,24 +414,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </a>
 <form id="invite" class="card" hidden><h3>הרשאה לאיש צוות</h3><small id="invite-help">קוד אישי חד־פעמי בן 6 ספרות.</small><label>כתובת הדוא״ל של חשבון איש הצוות<input name="email" type="email" required dir="ltr"></label><label>תפקיד<select id="invite-role" name="role" required></select></label><button id="invite-submit" type="submit">יצירת קוד אישי</button><p id="invite-msg" class="status" role="status"></p><div id="invite-draft" class="line" hidden><output id="newcode" dir="auto"></output><a class="btn" id="invite-mail">פתיחת טיוטת מייל עם הקוד</a><button id="invite-whatsapp" type="button">העתקה לוואטסאפ</button><small>יש ללחוץ על שליחה בתוכנת המייל.</small></div><p id="whatsapp-status" class="status" role="status"></p><label id="whatsapp-message-field" hidden>הודעת הזמנה לצוות<textarea id="whatsapp-message" rows="6" readonly dir="auto"></textarea></label></form></section><p id="msg" class="status" role="status"></p>
 </main>
-<article class="overview-panel location-panel" aria-labelledby="location-heading">
- <div>
-  <h2 id="location-heading">מיקום בית הספר</h2>
-  <p>ראס אלחביה, מג׳אר</p>
- </div>
- <a id="school-directions" class="btn" href="__SCHOOL_DIRECTIONS__" target="_blank" rel="noopener noreferrer">ניווט במפות</a>
-</article>
 <footer id="school-links" class="school-links" aria-labelledby="school-link-heading">
  <h2 id="school-link-heading">קישורים שימושיים</h2>
  <ul class="school-link-list">
   <li><a href="https://www.oref.org.il/" target="_blank" rel="noopener noreferrer"><img src="__OREF_LOGO__" alt="" width="216" height="211" loading="lazy"><span>פיקוד העורף</span></a></li>
   <li><a href="https://classroom.google.com/" target="_blank" rel="noopener noreferrer"><img src="__CLASSROOM_LOGO__" alt="" width="216" height="211" loading="lazy"><span lang="en">Google Classroom</span></a></li>
   <li><a href="https://www.gtzfonet.org/" target="_blank" rel="noopener noreferrer"><img src="__TZAFONET_LOGO__" alt="" width="216" height="211" loading="lazy"><span>צפונט</span></a></li>
+  <li><a id="wellness-link" class="school-feature school-feature-wellness" href="/?section=healthy-living"><strong>אורח חיים בריא</strong></a></li>
+  <li><a class="school-feature school-feature-virtual" href="https://my.edu.gov.il/home" target="_blank" rel="noopener noreferrer"><img src="__VIRTUAL_SCHOOL__" alt="" width="177" height="159" loading="lazy" decoding="async"><strong>בית הספר הווירטואלי</strong></a></li>
  </ul>
  <div id="school-feature-links" class="school-feature-links">
-  <a id="wellness-link" class="school-feature school-feature-wellness" href="/?section=healthy-living">
-   <strong>אורח חיים בריא</strong>
-  </a>
   <figure class="event-album" aria-labelledby="event-name">
  <div class="event-stage">__PARENTS_DAY__</div>
  <figcaption><time datetime="2026-12-12" dir="ltr">12.12.2026</time>
@@ -427,10 +431,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  <div class="event-toolbar"><span id="event-count" dir="ltr">1 / 6</span><div>
  <button type="button" id="event-prev">‹</button><button type="button" id="event-play">Ⅱ</button><button type="button" id="event-next">›</button>
  </div></div></figcaption></figure>
-  <a class="school-feature school-feature-virtual" href="https://my.edu.gov.il/home" target="_blank" rel="noopener noreferrer">
-   <img src="__VIRTUAL_SCHOOL__" alt="" width="177" height="159" loading="lazy" decoding="async">
-   <strong>בית הספר הווירטואלי</strong>
-  </a>
  </div>
 </footer>
 <section id="school-overview" class="school-overview" aria-label="מזג אוויר ולוח שנה">
@@ -481,6 +481,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   </details><p id="calendar-status" role="status"></p>
  </article>
 </section>
+<article class="overview-panel location-panel" aria-labelledby="location-heading">
+ <div>
+  <h2 id="location-heading">מיקום בית הספר</h2>
+  <p>ראס אלחביה, מג׳אר</p>
+ </div>
+ <a id="school-directions" class="btn" href="__SCHOOL_DIRECTIONS__" target="_blank" rel="noopener noreferrer">ניווט במפות</a>
+</article>
 <dialog id="material-reader" aria-labelledby="preview-title">
  <header class="preview-header"><h2 id="preview-title" dir="auto"></h2><button id="preview-close" type="button" autofocus>סגירה</button></header>
  <div class="preview-toolbar"><a id="preview-download" class="material-action">הורדה</a><a id="preview-direct" class="material-action" target="_blank" rel="noopener noreferrer" hidden>פתיחת PDF</a></div>
