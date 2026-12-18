@@ -276,6 +276,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .school-feature-links .event-album{grid-column:1;width:min(100%,360px)}
 @media(max-width:780px){.school-link-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){.school-link-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.school-link-list a,.school-link-list .school-feature{min-height:58px;padding:7px}.school-link-list img,.school-link-list .school-feature-wellness::before,.school-link-list .school-feature-virtual img{width:38px;height:38px;flex-basis:38px}}
+.school-overview{grid-template-columns:minmax(0,.72fr) minmax(0,.92fr) minmax(0,1.36fr);align-items:start}
+.school-overview .weather-panel{padding:11px 12px}
+.school-overview .weather-icon{width:42px;height:42px;font-size:22px}
+.school-overview .weather-temperature{font-size:clamp(1.5rem,2.3vw,2rem)}
+.school-overview .weather-range{gap:4px 8px;font-size:.82rem}
+.overview-event-album{justify-self:stretch;width:100%;max-width:none;margin:0;border-radius:14px}
+.overview-event-album .event-stage{height:auto;aspect-ratio:1.55;min-height:90px}
+.overview-event-album figcaption{padding:8px 10px}
+.overview-event-album h2{font-size:.92rem;line-height:1.25}
+@media(max-width:860px){.school-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.school-overview>[aria-labelledby="calendar-heading"]{grid-column:1/-1}}
+@media(max-width:560px){.school-overview{grid-template-columns:1fr}.school-overview>[aria-labelledby="calendar-heading"]{grid-column:auto}}
 </style><header class="bar"><strong class="brand"><span class="logo" aria-hidden="true">מ</span>מפתן חזון</strong><div class="header-actions line"><a id="teacher-entry" class="btn primary" href="/?section=staff">כניסת מורים</a><div class="line" role="group" aria-label="עברית / العربية"><button type="button" lang="he" data-lang="he">עברית</button><button type="button" lang="ar" data-lang="ar">العربية</button></div></div></header><main>
 <div id="public-portal">
 <aside id="news-ticker" class="news-ticker" aria-labelledby="news-ticker-label">
@@ -423,41 +434,39 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   <li><a id="wellness-link" class="school-feature school-feature-wellness" href="/?section=healthy-living"><strong>אורח חיים בריא</strong></a></li>
   <li><a class="school-feature school-feature-virtual" href="https://my.edu.gov.il/home" target="_blank" rel="noopener noreferrer"><img src="__VIRTUAL_SCHOOL__" alt="" width="177" height="159" loading="lazy" decoding="async"><strong>בית הספר הווירטואלי</strong></a></li>
  </ul>
- <div id="school-feature-links" class="school-feature-links">
-  <figure class="event-album" aria-labelledby="event-name">
- <div class="event-stage">__PARENTS_DAY__</div>
- <figcaption><time datetime="2026-12-12" dir="ltr">12.12.2026</time>
- <h2 id="event-name">יום הורים בבית ספר מפתן חזון מגאר</h2>
- <div class="event-toolbar"><span id="event-count" dir="ltr">1 / 6</span><div>
- <button type="button" id="event-prev">‹</button><button type="button" id="event-play">Ⅱ</button><button type="button" id="event-next">›</button>
- </div></div></figcaption></figure>
- </div>
 </footer>
-<section id="school-overview" class="school-overview" aria-label="מזג אוויר ולוח שנה">
- <div class="overview-stack">
-  <article class="overview-panel weather-panel" aria-labelledby="weather-heading">
-   <h2 id="weather-heading">מזג האוויר במג׳אר</h2>
-   <p id="weather-status" role="status">טוען מזג אוויר…</p>
-   <button id="weather-retry" type="button" hidden>נסו שוב</button>
-   <div id="weather-values" hidden>
-    <div class="weather-reading">
-     <span id="weather-icon" class="weather-icon" aria-hidden="true"></span>
-     <div>
-      <strong id="weather-temperature" class="weather-temperature" dir="ltr"></strong>
-      <span id="weather-condition" class="weather-condition"></span>
-     </div>
-    </div>
-    <div class="weather-range">
-     <span>מקסימום<strong id="weather-high" dir="ltr"></strong></span>
-     <span>מינימום<strong id="weather-low" dir="ltr"></strong></span>
-    </div>
-    <div class="weather-meta">
-     <span>נכון לשעה <time id="weather-time"></time></span>
-     <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" lang="en">Open-Meteo</a>
+<section id="school-overview" class="school-overview" aria-label="מזג אוויר, גלריית תמונות ולוח שנה">
+ <article class="overview-panel weather-panel" aria-labelledby="weather-heading">
+  <h2 id="weather-heading">מזג האוויר במג׳אר</h2>
+  <p id="weather-status" role="status">טוען מזג אוויר…</p>
+  <button id="weather-retry" type="button" hidden>נסו שוב</button>
+  <div id="weather-values" hidden>
+   <div class="weather-reading">
+    <span id="weather-icon" class="weather-icon" aria-hidden="true"></span>
+    <div>
+     <strong id="weather-temperature" class="weather-temperature" dir="ltr"></strong>
+     <span id="weather-condition" class="weather-condition"></span>
     </div>
    </div>
-  </article>
- </div>
+   <div class="weather-range">
+    <span>מקסימום<strong id="weather-high" dir="ltr"></strong></span>
+    <span>מינימום<strong id="weather-low" dir="ltr"></strong></span>
+   </div>
+   <div class="weather-meta">
+    <span>נכון לשעה <time id="weather-time"></time></span>
+    <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" lang="en">Open-Meteo</a>
+   </div>
+  </div>
+ </article>
+ <figure class="event-album overview-event-album" aria-labelledby="event-name">
+  <div class="event-stage">__PARENTS_DAY__</div>
+  <figcaption><time datetime="2026-12-12" dir="ltr">12.12.2026</time>
+   <h2 id="event-name">יום הורים בבית ספר מפתן חזון מגאר</h2>
+   <div class="event-toolbar"><span id="event-count" dir="ltr">1 / 6</span><div>
+    <button type="button" id="event-prev">‹</button><button type="button" id="event-play">Ⅱ</button><button type="button" id="event-next">›</button>
+   </div></div>
+  </figcaption>
+ </figure>
  <article class="overview-panel" aria-labelledby="calendar-heading">
   <div class="calendar-header">
    <h2 id="calendar-heading">לוח שנה</h2>
