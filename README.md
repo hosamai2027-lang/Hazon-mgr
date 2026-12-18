@@ -1,24 +1,48 @@
-# אתר חזון הפעיל
+# Sites Worker ESM starter
 
-קישור הכניסה לתלמידים ולצוות הוא https://hazon-mgr.vercel.app/ . Vercel מפנה למרחב הלמידה הפעיל, שבו מתבצעים הפרסום וניהול החומרים.
+Use this starter for a static microsite, click counter, or simple internal UI whose state is browser-scoped. It has no dependencies and needs no install.
 
-הקובץ live-portal-source.zip מכיל את קוד המקור המלא של הגרסה שפורסמה במרחב הלמידה, כולל הרשאה שנתית למורים ופרסום ומחיקה של פרסומים אישיים במדורי העובדת הסוציאלית והייעוץ החינוכי. בדף הבית מופיעה מצגת יום ההורים. גרסת המקור היא eac7132e8d32d235a53450b299a376f0e4b84011. חומרים שהצוות העלה נמצאים באחסון האתר בנפרד מקוד המקור.
+Edit `worker/index.js`, then publish through the Sites hosting workflow with this starter's build and validation in `commands`.
 
-ההוראות להלן מתייחסות לגרסת הפריסה העצמאית שקדמה להפניה למרחב המשותף.
-# פרסום מפתן חזון
-## העלאה ל־GitHub ול־Vercel
-חלצו את ה־ZIP. במאגר בחרו Add file ואז Upload files וגררו את התוכן שבתיקייה. ודאו ש־package.json ו־vercel.json מופיעים בשורש המאגר. מומלץ לשמור בענף חדש, לבדוק את ה־Preview ואז למזג לענף שמחובר ל־Production.
-ב־Vercel בחרו Framework Preset מסוג Other ואת שורש המאגר בתור Root Directory. בטלו דריסות ידניות של פקודת הבנייה ותיקיית הפלט. הבנייה מפעילה npm run build ומייצרת פלט Vercel בתיקייה .vercel/output. דף הבית יכול להיבנות גם לפני חיבור האחסון.
+The build copies only `worker/index.js` and `.openai/hosting.json`. Do not add standalone asset files. Embed any essential raster bytes in `worker/index.js` and serve or reference them as a data URL.
 
-## חיבור קבצים קבועים
-1. בחשבון Cloudflare הפעילו R2 וצרו דלי פרטי בשם hazon-school-files. הקוד קורא וכותב אליו באמצעות הקישור BUCKET שבקובץ wrangler.json. פרסום חוזר של האתר משתמש באותו דלי. העברת חומרים משרת אחר מחייבת ייצוא וייבוא של התוכן והמטא־נתונים.
-2. ממחשב עם Node.js ו־npm, פתחו מסוף בתיקייה שחילצתם והריצו npx wrangler@4 login ואז npx wrangler@4 deploy. העתיקו את כתובת ה־HTTPS של ה־Worker.
-3. ב־Vercel תחת Settings → Environment Variables הוסיפו SCHOOL_API_ORIGIN שערכו כתובת ה־Worker. בחרו Production ובצעו Redeploy. הכתובת נקבעת בזמן הבנייה.
-4. בהגדרות ה־Worker ב־Cloudflare תחת Variables and Secrets הגדירו PUBLIC_ORIGIN לכתובת הייצור המדויקת של האתר ב־Vercel כולל https וללא לוכסן בסוף. שמרו ופרסמו את הגדרות ה־Worker. ל־Preview שצריך לאפשר כתיבה השתמשו ב־Worker ובדלי נפרדים עם כתובת Preview קבועה.
+Pass these argument arrays as `commands`:
 
-## כניסת צוות בקוד למייל
-בהגדרות ה־Worker הגדירו ADMIN_EMAIL למייל המנהל ו־TEACHER_EMAIL_FROM למייל השולח. עבור חשבון Gmail של בית הספר צריך להפעיל את Gmail API ב־Google Cloud ולהעניק לשולח הרשאת OAuth מסוג gmail.send וגישה offline. הזינו בתור Secrets את GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN ו־TEACHER_LOGIN_SECRET (מחרוזת אקראית של 32 תווים לפחות). שמרו את הערכים רק בהגדרות השרת.
-המנהל נכנס דרך כניסת המורים עם קוד למייל המנהל, ובטופס הרשאה לאיש צוות מאשר כתובת ותפקיד. כל מורה מבקש קוד לכתובת שאושרה. תלמידים יכולים לצפות ולהוריד.
-## בדיקה לאחר החיבור
-פתחו /api/state בכתובת Vercel. בתגובה לתלמיד צפוי signed בערך false. היכנסו כמורה מאושר והעלו קובץ ניסיון, פתחו אותו בחלון פרטי ובדקו שניתן להוריד אותו גם לאחר Redeploy.
+```json
+[
+  ["bash", "scripts/build.sh"],
+  ["node", "scripts/validate-artifact.mjs"]
+]
+```
 
+The deterministic build produces:
+
+```text
+dist/
+├── .openai/
+│   └── hosting.json
+└── server/
+    └── index.js
+```
+
+## Staff invitation email
+
+Set `RESEND_API_KEY` as a runtime secret and `STAFF_EMAIL_FROM` to a sender
+from a verified Resend domain, then redeploy. The admin invitation form sends
+a six-digit code to the staff member's registered address. The staff member
+signs in with that address to activate the invitation. Without an email
+connection, the form creates a code and a draft for manual delivery.
+
+## Teacher sign-in by email
+
+Set `TEACHER_EMAIL_FROM` to the school's Gmail address. Add `GMAIL_CLIENT_ID`,
+`GMAIL_CLIENT_SECRET`, and `GMAIL_REFRESH_TOKEN` for that mailbox using Google's
+offline OAuth access and the `https://www.googleapis.com/auth/gmail.send` scope.
+Store the client secret and refresh token as runtime secrets. Also set a random
+`TEACHER_LOGIN_SECRET` of at least 32 characters and a secret
+`TEACHER_EMAIL_ALLOWLIST` containing approved teacher addresses separated by commas,
+spaces, or semicolons, then redeploy. Only those addresses can request codes; an
+approved address is granted the teacher role automatically. The administrator
+continues to use the existing account sign-in.
+
+`dist/server/index.js` is an ES module with a default export containing `fetch(request, env, ctx)`. Edit `worker/index.js`, not the generated file under `dist/`.

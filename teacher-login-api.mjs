@@ -6,7 +6,19 @@ const teacherEmailNotice = {ok:true};
 
 function teacherEmailLoginEnabled(env) {
  return Boolean(env.TEACHER_EMAIL_FROM && env.GMAIL_CLIENT_ID && env.GMAIL_CLIENT_SECRET &&
-  env.GMAIL_REFRESH_TOKEN && env.TEACHER_LOGIN_SECRET?.length >= 32);
+  env.GMAIL_REFRESH_TOKEN && env.TEACHER_LOGIN_SECRET?.length >= 32 && teacherEmailAllowlist(env).length);
+}
+
+function teacherEmailAllowlist(env) {
+ return [...new Set(String(env.TEACHER_EMAIL_ALLOWLIST ?? '').split(/[;,\s]+/)
+  .map(normalizedStaffEmail).filter(Boolean))];
+}
+
+async function teacherEmailHashAllowlisted(env, emailHash) {
+ for (const email of teacherEmailAllowlist(env)) {
+  if (await hash(email) === emailHash) return true;
+ }
+ return false;
 }
 
 function base64Text(value) {
@@ -14,6 +26,17 @@ function base64Text(value) {
 }
 
 async function sendTeacherLoginMail(env, recipient, code) {
+ const message = [
+  'קוד הכניסה שלך לאתר מפתן חזון הוא ' + code + '.',
+  'הקוד תקף ל־10 דקות ולשימוש אחד.',
+  '',
+  'رمز الدخول إلى موقع مدرسه المفتان حزور هو ' + code + '.',
+  'الرمز صالح لمدة عشر دقائق وللاستخدام مرة واحدة.'
+ ].join('\r\n');
+ return sendSchoolGmail(env,recipient,'קוד כניסה למורים',message);
+}
+
+async function sendSchoolGmail(env,recipient,subject,message) {
  const sender = normalizedStaffEmail(env.TEACHER_EMAIL_FROM);
  if (!sender) throw new Error('Missing sender');
  const access = await fetch('https://oauth2.googleapis.com/token', {
@@ -27,15 +50,8 @@ async function sendTeacherLoginMail(env, recipient, code) {
  if (!access.ok) throw new Error('Gmail authorization failed');
  const {access_token: token} = await access.json();
  if (!token) throw new Error('Gmail authorization failed');
- const message = [
-  'קוד הכניסה שלך לאתר מפתן חזון הוא ' + code + '.',
-  'הקוד תקף ל־10 דקות ולשימוש אחד.',
-  '',
-  'رمز الدخول إلى موقع مدرسه المفتان حزور هو ' + code + '.',
-  'الرمز صالح لمدة عشر دقائق وللاستخدام مرة واحدة.'
- ].join('\r\n');
  const mime = [
-  'From: ' + sender, 'To: ' + recipient, 'Subject: =?UTF-8?B?' + base64Text('קוד כניסה למורים') + '?=',
+  'From: ' + sender, 'To: ' + recipient, 'Subject: =?UTF-8?B?' + base64Text(subject) + '?=',
   'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8',
   'Content-Transfer-Encoding: base64', '', base64Text(message).match(/.{1,76}/g).join('\r\n')
  ].join('\r\n');
@@ -58,30 +74,24 @@ async function legacyTeacherOwner(bucket, email) {
  return null;
 }
 
-async function teacherEmailApproval(bucket, email, approvedByAdmin = false) {
- const key = 'teacher-email/' + await hash(email);
- const existing = await read(bucket, key);
- if (existing) return existing;
- if (!approvedByAdmin) {
-  const invite = await read(bucket, await numericInviteKey(email));
-  if (!invite?.used || invite.role !== 'teacher') return null;
- }
- const legacyOwner = await legacyTeacherOwner(bucket, email);
- if (!legacyOwner && !approvedByAdmin) return null;
- const approval = {user: legacyOwner ?? await hash('email-teacher:' + email)};
- const saved = await bucket.put(key, JSON.stringify(approval), {onlyIf:{etagDoesNotMatch:'*'}});
- return saved ? approval : read(bucket, key);
+async function activeEmailGrant(bucket, approval) {
+ if (!approval) return null;
+ const staff = await read(bucket, 'staff/' + approval.user);
+ if (staff && (staff.role ?? 'teacher') !== 'teacher') return null;
+ return hasTeacherAccess(staff ?? approval) ? approval : null;
 }
-
-async function approveTeacherEmail(request, bucket) {
- const data = await request.json().catch(() => null);
- const email = normalizedStaffEmail(data?.email);
- if (!email) return json({error:'יש להזין כתובת דוא״ל תקינה'},400);
- const role = data.role ?? 'teacher';
- if (!['teacher','social','counseling'].includes(role)) return json({error:'תפקיד לא תקין'},400);
- const approval = await teacherEmailApproval(bucket, email, true);
- await save(bucket,'email-role/' + approval.user,{role});
- return json({ok:true});
+async function teacherEmailApproval(bucket, email, env) {
+ if (!teacherEmailAllowlist(env).includes(email)) return null;
+ const user = await hash('email-teacher:' + email);
+ const staffKey = 'staff/' + user;
+ let staff = await read(bucket, staffKey);
+ if (!hasTeacherAccess(staff) || (staff.role ?? 'teacher') !== 'teacher') {
+  staff = staffGrant(email);
+  await save(bucket, staffKey, staff);
+ }
+ const approval = {user,allowlist:true};
+ await save(bucket, 'teacher-email/' + await hash(email), approval);
+ return activeEmailGrant(bucket, approval);
 }
 
 function bytesAsHex(bytes) {
@@ -100,7 +110,7 @@ function teacherOtpMessage(email, challengeId, code) {
 
 async function requestTeacherCode(env, email) {
  const bucket = env.BUCKET;
- if (!await teacherEmailApproval(bucket, email, email === normalizedStaffEmail(env.ADMIN_EMAIL))) return json(teacherEmailNotice);
+ if (!await teacherEmailApproval(bucket, email, env)) return json(teacherEmailNotice);
  const key = 'teacher-otp/' + await hash(email);
  const prior = await bucket.get(key);
  const previous = prior ? await prior.json() : null;
@@ -154,7 +164,8 @@ async function emailTeacherSession(request, env) {
   return null;
  }
  const approval = await read(env.BUCKET, 'teacher-email/' + session.emailHash);
- return approval?.user === session.user ? session.user : null;
+ const allowed = !approval?.allowlist || await teacherEmailHashAllowlisted(env, session.emailHash);
+ return allowed && approval?.user === session.user && await activeEmailGrant(env.BUCKET,approval) ? session.user : null;
 }
 
 async function verifyTeacherCode(env, email, code) {
@@ -175,7 +186,7 @@ async function verifyTeacherCode(env, email, code) {
   const consumed = await bucket.put(key, JSON.stringify(updated), {onlyIf:{etagMatches:object.etag}});
   if (!consumed) continue;
   if (!matches) return expired();
-  const approval = await read(bucket, 'teacher-email/' + emailHash);
+  const approval = await teacherEmailApproval(bucket, email, env);
   if (!approval) return expired();
   const token = bytesAsHex(crypto.getRandomValues(new Uint8Array(32)));
   try {
