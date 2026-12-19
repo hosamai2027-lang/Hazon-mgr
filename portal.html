@@ -133,14 +133,14 @@ details .material-list{margin-block-start:12px}
 .news-ticker-window{min-width:0;overflow:hidden;container-type:inline-size}
 .news-ticker-state{margin:0;padding-inline:8px;font-size:.94rem}
 .news-ticker-track{display:flex;direction:ltr}
-.news-ticker-headlines{display:flex;direction:rtl;flex-wrap:wrap;gap:6px 16px;width:100%;margin:0;padding:0 8px;list-style:none}
-.news-ticker-item{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;min-width:0;overflow-wrap:anywhere;cursor:pointer}
+.news-ticker-headlines{display:flex;direction:ltr;flex-wrap:wrap;gap:6px 16px;width:100%;margin:0;padding:0 8px;list-style:none}
+.news-ticker-item{display:flex;direction:rtl;align-items:baseline;flex-wrap:wrap;gap:0 8px;min-width:0;overflow-wrap:anywhere;cursor:pointer}
 .news-ticker-open{min-width:0;padding:0;border:0;border-radius:3px;color:#00585d;background:transparent;font:inherit;font-weight:700;text-align:start;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;overflow-wrap:anywhere}
 .news-ticker-item time{color:#4c6464;font-size:.875rem;white-space:nowrap}
 .news-ticker-copy{display:none}
 .news-ticker.is-moving:not(:has(.news-ticker-open:focus-visible)) .news-ticker-track{width:max-content;animation:news-ticker-right var(--news-ticker-duration,32s) linear infinite}
-.news-ticker.is-moving:not(:has(.news-ticker-open:focus-visible)) .news-ticker-headlines{justify-content:space-evenly;align-items:center;flex-wrap:nowrap;gap:24px;width:auto;min-width:100cqw;padding-inline:12px}
-.news-ticker.is-moving:not(:has(.news-ticker-open:focus-visible)) .news-ticker-item{flex-wrap:nowrap;white-space:nowrap}
+.news-ticker.is-moving:not(:has(.news-ticker-open:focus-visible)) .news-ticker-headlines{justify-content:flex-start;align-items:center;flex:0 0 max-content;flex-wrap:nowrap;gap:32px;width:max-content;min-width:100cqw;padding-inline:12px}
+.news-ticker.is-moving:not(:has(.news-ticker-open:focus-visible)) .news-ticker-item{flex:0 0 auto;flex-wrap:nowrap;white-space:nowrap}
 .news-ticker.is-moving:not(:has(.news-ticker-open:focus-visible)) .news-ticker-copy{display:flex}
 .news-ticker-window:hover .news-ticker-track{animation-play-state:paused}
 @keyframes news-ticker-right{from{transform:translateX(-50%)}to{transform:translateX(0)}}
