@@ -24,6 +24,14 @@ function publisherMenus() {
   for (const [value, label] of Object.entries(entries)) option(select, value, t(label));
   if (Object.hasOwn(entries, selected)) select.value = selected;
  }
+ updatePostAudience();
+}
+
+function updatePostAudience() {
+ const audience = $('post-audience');
+ const allNews = $('post-section').value === 'news';
+ if (allNews) audience.value = 'all';
+ audience.disabled = allNews;
 }
 
 function postTime(date) {
@@ -71,16 +79,17 @@ async function loadNewsTicker() {
  const requestId = ++tickerRequest;
  try {
   let cursor = null;
-  let headlines;
+  const headlines = [];
   do {
    const query = new URLSearchParams({section: 'news', viewAs: 'student'});
    if (cursor) query.set('cursor', cursor);
    const result = await request('/api/posts?' + query);
-   headlines = result.posts.filter(post => post.audience === 'all' || post.audience === 'students');
+   headlines.push(...result.posts.filter(post => post.audience === 'all' || post.audience === 'students'));
    cursor = result.cursor;
-  } while (!headlines.length && cursor);
+   if (requestId !== tickerRequest) return;
+  } while (cursor);
   if (requestId !== tickerRequest) return;
-  tickerPosts = headlines.slice(0, 5);
+  tickerPosts = headlines;
   tickerStatus = 'אין הודעות עדיין.';
  } catch {
   if (requestId !== tickerRequest) return;
@@ -204,11 +213,21 @@ function showPost(post) {
 
 function renderNews() {
  if (state && !tickerRequest && !$('public-portal').hidden) loadNewsTicker();
+ const ownPostSection = ['social', 'counseling'].includes(state?.role) ? state.role : null;
+ for (const button of document.querySelectorAll('[data-post-tab]')) {
+  button.hidden = Boolean(ownPostSection && button.dataset.postTab !== ownPostSection);
+ }
+ if (ownPostSection && postTabs.includes(tab) && tab !== ownPostSection) {
+  tab = 'staff';
+  render();
+  return;
+ }
  const isFeed = postTabs.includes(tab);
  $('post-feed').hidden = !isFeed;
  $('support').hidden = tab !== 'library';
  if (!isFeed) return;
  const section = tab;
+ $('contact-open').hidden=section!=='social';
  $('post-heading').textContent = t(catalog.postSections[section]);
  $('post-delete-notice').textContent = t(postDeleteNotice);
  const page = postPages.get(section);
@@ -219,6 +238,7 @@ function renderNews() {
  shortcut.onclick = () => {
   openTab('staff');
   $('post-section').value = section;
+  updatePostAudience();
   focusSection('post-editor');
  };
  const root = $('post-results');
@@ -258,6 +278,7 @@ async function loadPosts(section) {
 
 function openTab(next) {
  if (state?.teacherOnly) return;
+ if (['social', 'counseling'].includes(state?.role) && postTabs.includes(next) && next !== state.role) return;
  tab = next;
  lastNotice = '';
  postDeleteNotice = '';
@@ -267,6 +288,48 @@ function openTab(next) {
 }
 
 function bindNews() {
+ const dialog=$('contact-dialog'), form=$('contact-form'), status=$('contact-status');
+ $('contact-open').onclick=async()=>{
+  status.textContent='';
+  form.hidden=true;
+  dialog.showModal();
+  try {
+   const {available,compose}=await request('/api/social-contact');
+   form.dataset.compose=compose||'';
+   $('contact-send').textContent=t('שליחה');
+   if(compose) status.textContent=t('לאחר מילוי הטופס תוכלו לבחור איך לשלוח את ההודעה.');
+   form.hidden=!available;
+   if(!available) status.textContent=t('שליחת פניות אינה זמינה כרגע');
+  }catch{status.textContent=t('שליחת פניות אינה זמינה כרגע')}
+ };
+ $('contact-close').onclick=()=>dialog.close();
+ function clearContactOptions(){
+  $('contact-options').hidden=true;
+  $('contact-gmail').removeAttribute('href');
+  $('contact-mail').removeAttribute('href');
+ }
+ form.oninput=()=>{if(!$('contact-options').hidden){clearContactOptions();status.textContent=''}};
+ dialog.onclose=()=>{form.reset();clearContactOptions()};
+
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  if(form.dataset.compose){
+   const fields=Object.fromEntries(new FormData(form));
+   const body=[t('שם פרטי')+' '+fields.first,t('שם משפחה')+' '+fields.last,t('טלפון')+' '+fields.phone,t('דוא״ל')+' '+fields.email,'',fields.message].join('\r\n');
+   $('contact-mail').href='mailto:'+encodeURIComponent(form.dataset.compose).replace('%40','@')+'?subject='+encodeURIComponent(t('פנייה פרטית לעובדת הסוציאלית'))+'&body='+encodeURIComponent(body);
+   $('contact-gmail').href='https://mail.google.com/mail/?'+new URLSearchParams({view:'cm',fs:'1',to:form.dataset.compose,su:t('פנייה פרטית לעובדת הסוציאלית'),body});
+   $('contact-options').hidden=false;
+   status.textContent=t('ההודעה מוכנה. בחרו היכן לפתוח אותה ולחצו שם על שליחה.');
+   $('contact-gmail').focus();
+   return;
+  }
+  $('contact-send').disabled=true;
+  try{
+   await request('/api/social-contact','POST',JSON.stringify(Object.fromEntries(new FormData(form))));
+   form.reset();form.hidden=true;status.textContent=t('הפנייה נשלחה לעובדת הסוציאלית');
+  }catch(error){status.textContent=t(error.message)}
+  finally{$('contact-send').disabled=false}
+ };
  const reader = $('post-reader');
  $('post-reader-close').onclick = () => reader.close();
  const track = $('news-ticker-track');
@@ -288,6 +351,8 @@ function bindNews() {
  }
  const editor = $('post-editor');
  const viewPublished = $('view-published-post');
+ $('post-section').addEventListener('change', updatePostAudience);
+ updatePostAudience();
  editor.onsubmit = async event => {
   event.preventDefault();
   const fields = new FormData(editor);
@@ -303,6 +368,7 @@ function bindNews() {
    const {post} = await request('/api/publish-post', 'POST', fields);
    editor.reset();
    $('post-section').value = section;
+   updatePostAudience();
    postPages.delete(section);
    if (section === 'news' && fields.get('audience') !== 'staff') loadNewsTicker();
    viewPublished.onclick = () => showPost(post);

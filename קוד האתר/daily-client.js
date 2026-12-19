@@ -48,6 +48,32 @@ function renderSchoolCalendar() {
   return day;
  }));
 
+ const colors = {coral:'#ef4444',blue:'#bee2ff',green:'#c3e7c8',gold:'#ffe59e'};
+ const entries = (state?.calendarItems ?? []).filter(item=>item.date.startsWith(firstDate.toISOString().slice(0,7))).sort((a,b)=>a.date.localeCompare(b.date));
+ const describe = item => item.kind === 'closed' ? [t('אין לימודים'),item.title].filter(Boolean).join(' · ') : item.title;
+ const canManageCalendar = Boolean(state?.admin && tab === 'staff');
+ $('calendar-manager').hidden = !canManageCalendar;
+ $('calendar-editor').hidden = !canManageCalendar;
+ $('calendar-items').replaceChildren(...entries.filter(item=>item.kind!=='closed').map(item=>{
+  const row = element('li',formatter({day:'numeric',month:'short'}).format(new Date(item.date))+' · '+describe(item));
+  row.style.borderInlineStart = '5px solid '+colors[item.color];
+  row.style.paddingInlineStart = '6px';
+  return row;
+ }));
+ const managedEntries = canManageCalendar ? [...(state?.calendarItems ?? [])].sort((a,b)=>a.date.localeCompare(b.date)) : [];
+ $('calendar-manager-items').replaceChildren(...managedEntries.map(item=>{
+  const row = element('li',item.date+' · '+describe(item));
+  row.style.borderInlineStart = '5px solid '+colors[item.color];
+  row.style.paddingInlineStart = '6px';
+  const remove = element('button',t('מחיקה'));
+  remove.onclick = ()=>saveCalendarEntry({remove:item.id});
+  const edit = element('button',t('עריכה'));
+  edit.onclick = ()=>openCalendarEdit(item);
+  const buttons = element('div');
+  buttons.append(edit,remove);
+  row.append(buttons);
+  return row;
+ }));
  const weeks = document.createDocumentFragment();
  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
  const dayNumbers = new Intl.NumberFormat(dailyLocale());
@@ -59,9 +85,19 @@ function renderSchoolCalendar() {
     const date = new Date(Date.UTC(year, month, day));
     const label = element('time', dayNumbers.format(day));
     label.dateTime = date.toISOString().slice(0, 10);
+    const weekendClosed = date.getUTCDay() === 0 || date.getUTCDay() === 5;
+    if (weekendClosed) label.classList.add('weekend-closed');
     if (+date === +current) {
      label.setAttribute('aria-current', 'date');
      label.title = t('היום');
+    }
+    const marks = entries.filter(item=>item.date===label.dateTime);
+    if(marks.length || weekendClosed){
+     const mark = marks.find(item=>item.kind==='closed') ?? marks[0];
+     label.classList.add('marked');
+     label.style.setProperty('--day-color',weekendClosed || mark?.kind==='closed' ? colors.coral : colors[mark.color]);
+     label.title = [...(weekendClosed && !marks.some(item=>item.kind==='closed') ? [t('אין לימודים')] : []),...marks.map(describe)].join(' · ');
+     label.setAttribute('aria-label',label.dateTime+' · '+label.title);
     }
     cell.append(label);
    }
@@ -145,7 +181,36 @@ function renderSchoolOverview() {
  if (tab === 'library' && !localWeather && !weatherStatus) loadSchoolWeather();
 }
 
+function openCalendarEdit(item) {
+ const form = $('calendar-entry');
+ form.reset();
+ for(const key of ['id','date','kind','color','title']) form.elements.namedItem(key).value=item?.[key] ?? form.elements.namedItem(key).value;
+ form.elements.namedItem('id').value=item?.id ?? '';
+ form.elements.title.required=form.elements.kind.value==='event';
+ $('calendar-editor').querySelector('summary').textContent=t(item?'עריכת אירוע':'הוספה ללוח השנה');
+ $('calendar-cancel').hidden=!item;
+ $('calendar-editor').open=Boolean(item);
+ if(item) form.elements.date.focus();
+}
+async function saveCalendarEntry(data) {
+ try {
+  await request('/api/calendar','POST',JSON.stringify(data));
+  if(data.date) calendarMonth = new Date(data.date);
+  if(data.date || data.remove === $('calendar-entry').elements.namedItem('id').value) openCalendarEdit(null);
+  await refresh();
+  $('calendar-status').textContent=t('לוח השנה עודכן');
+ } catch(error){$('calendar-status').textContent=t(error.message)}
+}
 function bindSchoolOverview() {
+ const form=$('calendar-entry');
+ $('calendar-cancel').onclick=()=>openCalendarEdit(null);
+ form.elements.kind.onchange=()=>{form.elements.title.required=form.elements.kind.value==='event'};
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  const button=form.querySelector('button');
+  button.disabled=true;
+  try{await saveCalendarEntry(Object.fromEntries(new FormData(form)))}finally{button.disabled=false}
+ };
  $('calendar-prev').onclick = () => moveSchoolCalendar(-1);
  $('calendar-next').onclick = () => moveSchoolCalendar(1);
  $('calendar-today').onclick = () => {
