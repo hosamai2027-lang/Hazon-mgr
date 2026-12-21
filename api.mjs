@@ -90,6 +90,9 @@ async function publishMaterial(request, bucket, actor) {
  const file = fields.get('file');
  const hasFile = file && typeof file !== 'string' && file.size > 0;
  const enteredLink = String(fields.get('link') ?? '').trim();
+ const enteredArabicLink = String(fields.get('arabicLink') ?? '').trim();
+ const arabicLink = enteredArabicLink ? materialUrl(enteredArabicLink) : '';
+ if (enteredArabicLink && !arabicLink) return json({error:'יש להזין קישור תקין לגרסה בערבית שמתחיל ב־https://'},400);
  if (!hasFile && !enteredLink) return json({error:'יש לבחור קובץ או להזין קישור'},400);
  if (hasFile && enteredLink) return json({error:'יש לבחור קובץ או קישור אחד'},400);
 
@@ -116,6 +119,7 @@ async function publishMaterial(request, bucket, actor) {
  const key = 'files/' + crypto.randomUUID();
  const details = collection ? {collection} : {subject, exam, destination};
  const material = {title, cls, owner:actor.user, date: new Date().toISOString(), ...details};
+ if (arabicLink) material.arabicLink = arabicLink;
  if (hasFile) {
   if (file.size > limit) return json({error:'הקובץ גדול מדי'},413);
   const ext = file.name.split('.').pop().toLowerCase();

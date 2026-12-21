@@ -28,7 +28,9 @@ function materialRow(material, showSubject) {
 
  const actions = element('div', undefined, 'material-actions');
  const fileUrl = '/file/' + material.id;
- if (material.kind === 'link') {
+ if (language === 'ar' && material.arabicLink) {
+  actions.append(materialLink(material.arabicLink, t('פתיחת הגרסה בערבית'), material.title, true));
+ } else if (material.kind === 'link') {
   actions.append(materialLink(fileUrl, t('פתיחת קישור'), material.title, true));
  } else {
   const extension = material.ext.toUpperCase();
@@ -39,6 +41,9 @@ function materialRow(material, showSubject) {
   view.onclick = () => displayMaterial(material);
   actions.append(view);
   actions.append(materialLink(fileUrl, t('הורדה'), material.title));
+ }
+ if (language === 'ar' && !material.arabicLink) {
+  description.append(element('span', t('אין גרסה ערבית זמינה; נפתח החומר המקורי.'), 'meta'));
  }
  if (state.teacher && material.canDelete) actions.append(trashButton(material, false));
  row.append(description, actions);
