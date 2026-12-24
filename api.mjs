@@ -47,7 +47,33 @@ async function changeMaterialTrash(request, bucket, actor) {
  const marker = 'trash/' + id;
  if (restore) await bucket.delete(marker);
  else await bucket.put(marker, '');
- return json({ok:true});
+ let notificationSent = false;
+ const recipient = 'hosamai2027@gmail.com';
+ const subjectLine = exam ? 'שאלון חדש הועלה לאתר מפתן חזון' : 'חומר לימוד חדש הועלה לאתר מפתן חזון';
+ const className = cls === 'all' ? 'כל הכיתות' : catalog.classes.find(item => item.id === cls)?.name ?? cls;
+ const message = [
+  'שלום,', '', exam ? 'מורה העלה שאלון חדש לאתר מפתן חזון.' : 'מורה העלה חומר לימוד חדש לאתר מפתן חזון.',
+  'כותרת: ' + title,
+  'מקצוע: ' + (subject || 'ללא מקצוע'),
+  'כיתה: ' + className,
+  exam ? 'שאלון: ' + exam : '',
+  '', new URL('/?section=staff', request.url).href
+ ].filter(Boolean).join('\n');
+ const gmail = Boolean(normalizedStaffEmail(env.TEACHER_EMAIL_FROM) && env.GMAIL_CLIENT_ID && env.GMAIL_CLIENT_SECRET && env.GMAIL_REFRESH_TOKEN);
+ if (actor.teacher && !actor.isAdmin) {
+  try {
+   if (gmail) {
+    await sendSchoolGmail(env, recipient, subjectLine, message);
+    notificationSent = true;
+   } else if (emailInvitesConfigured(env)) {
+    await sendStaffEmail(env, recipient, subjectLine, message, crypto.randomUUID());
+    notificationSent = true;
+   }
+  } catch {
+   notificationSent = false;
+  }
+ }
+ return json({ok:true, notificationSent});
 }
 const previewFiles = new Set(['pdf', 'png', 'jpg', 'jpeg', 'webp', 'txt']);
 
@@ -95,6 +121,7 @@ async function publishMaterial(request, bucket, actor) {
  if (enteredArabicLink && !arabicLink) return json({error:'יש להזין קישור תקין לגרסה בערבית שמתחיל ב־https://'},400);
  if (!hasFile && !enteredLink) return json({error:'יש לבחור קובץ או להזין קישור'},400);
  if (hasFile && enteredLink) return json({error:'יש לבחור קובץ או קישור אחד'},400);
+ if (hasFile && !actor.isAdmin) return json({error:'רק מנהל האתר יכול להעלות קבצים. מורים יכולים להוסיף קישורים בלבד.'},403);
 
  const title = String(fields.get('title') ?? '').trim();
  const rawSubject = fields.get('subject');
@@ -134,32 +161,91 @@ async function publishMaterial(request, bucket, actor) {
  }
  return json({ok:true});
 }
+async function socialContactRecipient(bucket) {
+ const recipients = new Set();
+ for (const entry of await list(bucket,'staff/')) {
+  const staff = await read(bucket,entry.key);
+  if (staff?.role === 'social' && normalizedStaffEmail(staff.email)) recipients.add(normalizedStaffEmail(staff.email));
+ }
+ return recipients.size === 1 ? [...recipients][0] : '';
+}
+async function socialContact(req,env) {
+ const gmail = Boolean(normalizedStaffEmail(env.TEACHER_EMAIL_FROM) && env.GMAIL_CLIENT_ID && env.GMAIL_CLIENT_SECRET && env.GMAIL_REFRESH_TOKEN);
+ const recipient = normalizedStaffEmail(env.SOCIAL_CONTACT_EMAIL) || await socialContactRecipient(env.BUCKET);
+ const available = Boolean(recipient && (gmail || emailInvitesConfigured(env)));
+ if(req.method==='GET') return json({available:Boolean(recipient),compose:available?'':recipient});
+ if(req.method!=='POST') return json({},405);
+ if(!available) return json({error:'שליחת פניות אינה זמינה כרגע'},503);
+ const d = await req.json();
+ const valid = (v,max)=>typeof v==='string' && v.trim().length>0 && v.length<=max;
+ if (!valid(d.first,80)||!valid(d.last,80)||!valid(d.message,3000)||!normalizedStaffEmail(d.email)||!/^\+?[0-9 ()-]{6,24}$/.test(d.phone)) return json({error:'יש לבדוק את פרטי הפנייה'},400);
+ const key='contact-limit/'+await hash(req.headers.get('cf-connecting-ip') || req.headers.get('oai-authenticated-user-id') || 'public');
+ const previous=await env.BUCKET.get(key);
+ if(previous && Number(await previous.text())>Date.now()) return json({error:'יש להמתין דקה לפני שליחה נוספת'},429);
+ const lock=await env.BUCKET.put(key,String(Date.now()+60000),{onlyIf:previous?{etagMatches:previous.etag}:{etagDoesNotMatch:'*'}});
+ if(!lock) return json({error:'יש להמתין דקה לפני שליחה נוספת'},429);
+ const body=['שם פרטי: '+d.first.trim(),'שם משפחה: '+d.last.trim(),'טלפון: '+d.phone,'דוא״ל: '+d.email,'',d.message.trim()].join('\n');
+ const subject='פנייה פרטית דרך אתר בית הספר';
+ try {
+  if(gmail) await sendSchoolGmail(env,recipient,subject,body);
+  else await sendStaffEmail(env,recipient,subject,body,crypto.randomUUID());
+ }catch{return json({error:'השליחה לא אושרה. אפשר לנסות שוב בעוד דקה'},502)}
+ return json({ok:true});
+}
 export async function api(req,env){
 const u = new URL(req.url), path = u.pathname, b = env.BUCKET;
 const studentPreview = u.searchParams.get('viewAs') === 'student';
 if (studentPreview && req.method !== 'GET') return json({error:'אין הרשאה לפעולה'},403);
 if(!b)return json({error:'אחסון האתר עדיין אינו מחובר'},503);
-if(req.method==='POST'&&req.headers.get('Origin')!==env.PUBLIC_ORIGIN)return json({error:'בקשה לא תקינה'},403);
+if(req.method==='POST'&&req.headers.get('Origin')!==u.origin)return json({error:'בקשה לא תקינה'},403);
+if(path==='/api/social-contact') return socialContact(req,env);
 if (req.method === 'POST' && ['/api/teacher/request-code','/api/teacher/verify','/api/teacher/logout'].includes(path)) {
  return teacherLogin(req, env, path);
 }
+const id = req.headers.get('oai-authenticated-user-id');
+const authenticatedUser = id ? await hash(id) : '';
+const admin = authenticatedUser && await read(b, 'admin');
+const authenticatedAdmin = Boolean(authenticatedUser && admin === authenticatedUser);
+const staff = authenticatedUser && !authenticatedAdmin ? await read(b, 'staff/' + authenticatedUser) : null;
+const authenticatedRole = authenticatedAdmin ? 'admin' : staff && ((staff.role && staff.role !== 'teacher') || hasTeacherAccess(staff)) ? (staff.role ?? 'teacher') : null;
 const teacherEmailLogin = teacherEmailLoginEnabled(env);
-const sessionUser = await emailTeacherSession(req, env);
-const adminEmail = normalizedStaffEmail(env.ADMIN_EMAIL);
-const adminApproval = sessionUser && adminEmail ? await read(b, 'teacher-email/' + await hash(adminEmail)) : null;
-const authenticatedAdmin = Boolean(sessionUser && adminApproval?.user === sessionUser);
-const staffRole = sessionUser && !authenticatedAdmin ? (await read(b,'email-role/' + sessionUser))?.role ?? 'teacher' : null;
-const teacherOnly = staffRole === 'teacher';
+const sessionTeacher = authenticatedAdmin ? null : await emailTeacherSession(req, env);
+const teacherOnly = Boolean(sessionTeacher?.role === 'teacher' || authenticatedRole === 'teacher');
 const viewingAsStudent = studentPreview && !teacherOnly;
-const user = viewingAsStudent ? '' : sessionUser;
-const role = user ? (authenticatedAdmin ? 'admin' : staffRole) : null;
+const user = viewingAsStudent ? '' : sessionTeacher?.user ?? authenticatedUser;
+const accountRole = teacherEmailLogin && authenticatedRole === 'teacher' ? null : authenticatedRole;
+const role = viewingAsStudent ? null : sessionTeacher?.role ?? accountRole;
 const isAdmin = role === 'admin';
 const teacher = isAdmin || role === 'teacher';
 const canAddGames = role === 'teacher';
+const canEditCalendar = isAdmin;
 const actor = {user, isAdmin, teacher, canAddGames};
 if (path === '/api/posts' || path === '/api/publish-post' || path === '/api/delete-post' || path.startsWith('/post-file/')) {
   if (teacherOnly && !teacher) return json({error:'אין הרשאה לפעולה'},403);
   return schoolPosts(req, b, role, actor);
+}
+if (path === '/api/calendar' && req.method === 'POST') {
+ if (!canEditCalendar) return json({error:'אין הרשאה לפעולה'},403);
+ const data = await req.json();
+ if (data.remove) {
+  if (!/^[a-f0-9-]{36}$/.test(data.remove)) return json({error:'בקשה לא תקינה'},400);
+  await b.delete('calendar/' + data.remove);
+ } else {
+  const {date,kind,color} = data;
+  const title = typeof data.title === 'string' ? data.title.trim() : '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10) !== date ||
+      !['closed','event'].includes(kind) || !['coral','blue','green','gold'].includes(color) || title.length > 140 || (kind === 'event' && !title)) return json({error:'יש לבדוק את התאריך ואת התיאור'},400);
+  let previous;
+  if (data.id) {
+   if (!/^[a-f0-9-]{36}$/.test(data.id)) return json({error:'בקשה לא תקינה'},400);
+   previous = await b.head('calendar/' + data.id);
+   if (!previous) return json({error:'האירוע כבר נמחק'},404);
+  }
+  const item = {id:data.id || crypto.randomUUID(),date,kind,color,title};
+  const saved = await b.put('calendar/' + item.id,'',{customMetadata:{item:JSON.stringify(item)},onlyIf:previous ? {etagMatches:previous.etag} : {etagDoesNotMatch:'*'}});
+  if (!saved) return json({error:'לוח השנה השתנה. יש לרענן ולנסות שוב'},409);
+ }
+ return json({ok:true});
 }
 if (path === '/api/state' && req.method === 'GET') {
  const {materials, removedMaterials} = await schoolMaterials(b, actor);
@@ -170,8 +256,9 @@ if (path === '/api/state' && req.method === 'GET') {
   exams: [...new Set(learningMaterials.map(item => item.exam).filter(Boolean))]
  } : {};
  return json({
-  signed: Boolean(user), teacher, teacherOnly, admin: isAdmin, staff: Boolean(role),
-  teacherEmailLogin, teacherEmailSession: Boolean(sessionUser), canAddGames,
+  canEditCalendar, calendarItems:(await list(b,"calendar/")).map(row=>JSON.parse(row.customMetadata.item)),
+  signed: Boolean(user), teacher, teacherOnly, admin: isAdmin, staff: Boolean(role), role,
+  teacherEmailLogin, teacherEmailSession: Boolean(sessionTeacher), canAddGames,
   emailInvites: isAdmin && emailInvitesConfigured(env), publishing: publishingSections(role),
   materials: learningMaterials.filter(visible),
   wellnessMaterials: materials.filter(item => item.collection === wellnessCollection && visible(item)),
@@ -185,8 +272,13 @@ if(path.startsWith('/file/')&&req.method==='GET'){
  return openMaterial(b,u,teacherOnly ? user : null);
 }
 if(req.method!=='POST'||!user)return json({error:'יש להיכנס לחשבון כדי לנהל חומרים'},401);
+if (path === '/api/activate' && id) {
+ const email = (req.headers.get('oai-authenticated-user-email') || '').trim().toLowerCase();
+ return activateStaff(req, env, user, email, admin);
+}
 if (path === '/api/invite' && isAdmin) return makeStaffInvite(req, env);
-if (path === '/api/teacher/approve' && isAdmin) return approveTeacherEmail(req, b);
+
 if(path==='/api/upload'&&teacher)return publishMaterial(req,b,actor);
 if(path==='/api/material-trash'&&teacher)return changeMaterialTrash(req,b,actor);
 return json({error:'אין הרשאה לפעולה'},403)}
+

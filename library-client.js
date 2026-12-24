@@ -194,10 +194,10 @@ function bindThinkingGames() {
   gameLinkNotice = '';
   renderThinkingGames();
   try {
-   await request('/api/upload', 'POST', fields);
+   const result = await request('/api/upload', 'POST', fields);
    form.reset();
    await refresh();
-   gameLinkNotice = 'הקישור נוסף למשחקי חשיבה.';
+   gameLinkNotice = result.notificationSent === false ? 'הקישור נוסף למשחקי חשיבה, אך התראת המייל לא נשלחה כי הגדרת שליחת המייל באתר אינה מחוברת.' : 'הקישור נוסף למשחקי חשיבה.';
   } catch (error) {
    gameLinkNotice = error.message;
   } finally {
@@ -256,3 +256,4 @@ function renderTrash() {
  }
  list.replaceChildren(items);
 }
+

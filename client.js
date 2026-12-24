@@ -184,10 +184,10 @@ function renderStaffAccess() {
  const showGate = openingStaff && !staff;
  const viewingWellness = tab === 'wellness';
  const managingWellness = wellnessUploadMode();
- const showPublic = !showGate && !teacherOnly && !viewingWellness && !managingWellness;
+ const showPublic = !showGate && !viewingWellness && !managingWellness;
  $('public-portal').hidden = !showPublic;
  $('school-links').hidden = !showPublic;
- $('teacher-entry').hidden = studentPreview || openingStaff || teacherOnly;
+ $('teacher-entry').hidden = studentPreview || openingStaff;
  $('teacher-entry').href = viewingWellness ? wellnessStaffPath : '/?section=staff';
  $('staff-gate').hidden = !showGate;
  $('staff').hidden = !openingStaff || !staff;
@@ -241,7 +241,13 @@ function render() {
  }
  const managingWellness = wellnessUploadMode();
  $('post-editor').hidden = managingWellness || !state.publishing?.length;
+ $('post-file-fields').hidden = !(state.admin || state.role === 'social');
  $('upload').hidden = !state.teacher;
+ const fileOption = $('upload-kind').querySelector('option[value="file"]');
+ fileOption.hidden = !state.admin;
+ fileOption.disabled = !state.admin;
+ if (!state.admin) $('upload-kind').value = 'link';
+ updateUploadType();
  $('upload-heading').textContent = t(managingWellness ? 'הוספת קבצים וקישורים למדור' : 'הוספת חומר לימוד או שאלון בגרות');
  $('upload-general-fields').hidden = managingWellness;
  $('upload-general-fields').disabled = managingWellness;
@@ -256,7 +262,7 @@ function render() {
 async function refresh() {
  state = await request('/api/state');
  renderSchoolCalendar();
- if ((state.teacherOnly && (!gamesRoute || !state.canAddGames)) || (tab === 'wellness' && state.teacher)) tab = 'staff';
+ if ((state.teacherOnly && gamesRoute && !state.canAddGames) || (tab === 'wellness' && state.teacher)) tab = 'staff';
  populateMenus();
  publisherMenus();
  const exams = state.exams ?? [...new Set(state.materials.map(material => material.exam).filter(Boolean))];
@@ -273,7 +279,7 @@ if (key === 'upload' && f.get('subject') === otherSubject) {
   if (!name) throw Error('יש להזין שם מקצוע באורך של עד 60 תווים');
   f.set('subject', existingSubject(name));
 }
-if(key==='upload'&&f.get('file')?.size>15*1024*1024)throw Error(t('יש לבחור קובץ עד 15 מ״ב'));await request('/api/'+key,'POST',key==='upload'?f:JSON.stringify(Object.fromEntries(f)));form.reset();if (key === 'upload') {updateNewSubject();updateUploadType();updateUploadDestination();}await refresh();lastNotice=wellnessUpload?'החומר פורסם במדור אורח חיים בריא.':key==='activate'?'ההרשאה הופעלה.':f.get('destination')==='exams'?'השאלון פורסם בלשונית שאלוני בגרות.':'החומר פורסם בספרייה.';refreshNotices()}catch(err){lastNotice=err.message;refreshNotices()}finally{btn.disabled=false}};
+if(key==='upload'&&f.get('file')?.size>15*1024*1024)throw Error(t('יש לבחור קובץ עד 15 מ״ב'));const result=await request('/api/'+key,'POST',key==='upload'?f:JSON.stringify(Object.fromEntries(f)));form.reset();if (key === 'upload') {updateNewSubject();updateUploadType();updateUploadDestination();}await refresh();lastNotice=wellnessUpload?'החומר פורסם במדור אורח חיים בריא.':key==='activate'?'ההרשאה הופעלה.':f.get('destination')==='exams'?'השאלון פורסם בלשונית שאלוני בגרות.':'החומר פורסם בספרייה.';if(key==='upload'&&result.notificationSent===false)lastNotice+=' התראת המייל לא נשלחה כי הגדרת שליחת המייל באתר אינה מחוברת.';refreshNotices()}catch(err){lastNotice=err.message;refreshNotices()}finally{btn.disabled=false}};
 $('invite').onsubmit = async event => {
  event.preventDefault();
  const form = event.currentTarget;
@@ -338,3 +344,4 @@ for (const button of document.querySelectorAll('[data-class-id]')) {
     focusSection('heading');
   };
 }
+
