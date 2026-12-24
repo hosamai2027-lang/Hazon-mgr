@@ -19,6 +19,11 @@ const json=(v,status=200)=>Response.json(v,{status,headers:{'Cache-Control':'pri
 const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),v=>v.toString(16).padStart(2,'0')).join('');
 async function read(b,k){let o=await b.get(k);return o?o.json():null}
 const save=(b,k,v)=>b.put(k,JSON.stringify(v));
+async function writeActivity(bucket, item, id = crypto.randomUUID()) {
+ const entry = {id, at:new Date().toISOString(), ...item};
+ await bucket.put('activity/' + id, JSON.stringify(entry), {onlyIf:{etagDoesNotMatch:'*'}});
+ return entry;
+}
 async function list(b,prefix){let rows=[],cursor;do{let p=await b.list({prefix,cursor,include:['customMetadata']});rows.push(...p.objects);cursor=p.truncated?p.cursor:null}while(cursor);return rows}
 function canManageMaterial(owner, actor) {
  return actor.isAdmin || Boolean(actor.teacher && owner && owner === actor.user);
@@ -220,6 +225,43 @@ const teacher = isAdmin || role === 'teacher';
 const canAddGames = role === 'teacher';
 const canEditCalendar = isAdmin;
 const actor = {user, isAdmin, teacher, canAddGames};
+if (path === '/api/activity') {
+ if (req.method === 'GET') {
+  if (!isAdmin) return json({error:'אין הרשאה לפעולה'},403);
+  const rows = await list(b, 'activity/');
+  const loginItems = (await Promise.all(rows.map(row => read(b, row.key))))
+   .filter(item => item?.type === 'login');
+  const fileRows = await list(b, 'files/');
+  const uploadItems = [];
+  for (const row of fileRows) {
+   let material;
+   try { material = JSON.parse(row.customMetadata?.item ?? '{}'); } catch { continue; }
+   if (!material.owner || !material.date) continue;
+   const staffRecord = await read(b, 'staff/' + material.owner);
+   const email = normalizedStaffEmail(staffRecord?.email);
+   if (!email || (staffRecord?.role && staffRecord.role !== 'teacher')) continue;
+   uploadItems.push({
+    id:'material-' + row.key.slice(6), at:material.date, type:'upload', email,
+    title:material.title, subject:material.subject || '', exam:material.exam || '',
+    cls:material.cls, destination:material.destination ?? (material.exam ? 'exams' : 'library')
+   });
+  }
+  const items = [...loginItems, ...uploadItems].sort((a,c) => c.at.localeCompare(a.at)).slice(0,100);
+  return json({items});
+ }
+ if (req.method === 'POST') {
+  if (!teacher || isAdmin) return json({error:'אין הרשאה לפעולה'},403);
+  const data = await req.json().catch(() => ({}));
+  if (typeof data.sessionId !== 'string' || !/^[a-f0-9-]{36}$/.test(data.sessionId)) return json({error:'בקשה לא תקינה'},400);
+  const staffRecord = await read(b, 'staff/' + user);
+  const id = await hash('teacher-session-activity:' + user + ':' + data.sessionId);
+  if (!await b.head('activity/' + id)) {
+   try { await writeActivity(b, {type:'login', email:normalizedStaffEmail(staffRecord?.email)}, id); } catch {}
+  }
+  return json({ok:true});
+ }
+ return json({},405);
+}
 if (path === '/api/posts' || path === '/api/publish-post' || path === '/api/delete-post' || path.startsWith('/post-file/')) {
   if (teacherOnly && !teacher) return json({error:'אין הרשאה לפעולה'},403);
   return schoolPosts(req, b, role, actor);

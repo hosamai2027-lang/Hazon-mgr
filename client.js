@@ -85,6 +85,7 @@ function applyLanguage(){
 
  populateMenus();
  publisherMenus();
+ if (state?.admin) refreshActivity();
 }
 function classLabel(id) {
  if (id === 'all') return t('כל המגמות');
@@ -254,22 +255,64 @@ function render() {
  $('wellness-staff-card').hidden = !state.teacher || managingWellness;
  $('staff-games-link').hidden = !state.canAddGames || managingWellness;
  $('invite').hidden = !state.admin || managingWellness;
+ $('activity-board').hidden = !state.admin;
  renderStaffInviteAction();
  renderTrash();
  renderTeacherMaterials();
  if (!$('browse').hidden) renderMaterials();
 }
+async function refreshActivity() {
+ if (!state?.admin) return;
+ const list = $('activity-items');
+ const status = $('activity-status');
+  status.textContent = t('טוען פעילות…');
+ try {
+  const {items = []} = await request('/api/activity');
+  list.replaceChildren();
+  for (const item of items) {
+   const row = document.createElement('li');
+   const who = document.createElement('strong');
+   who.textContent = item.email || t('מורה');
+   const details = document.createElement('span');
+   const action = item.type === 'login' ? t(' נכנס/ה לאזור המורים') : item.destination === 'exams' ? t(' פרסם/ה שאלון') : t(' פרסם/ה חומר לימוד');
+   details.textContent = action + (item.title ? ': ' + item.title : '') +
+    (item.subject ? ' · ' + t(item.subject) : '') + (item.cls ? ' · ' + classLabel(item.cls) : '') +
+    (item.exam ? ' · ' + item.exam : '');
+   const time = document.createElement('time');
+   time.dateTime = item.at;
+   time.textContent = new Date(item.at).toLocaleString(language === 'ar' ? 'ar' : 'he-IL');
+   row.append(who, details, time);
+   list.append(row);
+  }
+  status.textContent = items.length ? '' : t('עדיין אין פעילות להצגה.');
+ } catch (error) {
+  status.textContent = error.message;
+ }
+}
 async function refresh() {
  state = await request('/api/state');
  renderSchoolCalendar();
+ if (state.teacher && !state.admin) {
+  try {
+   let sessionId = sessionStorage.getItem('hazon-activity-session');
+   if (!/^[a-f0-9-]{36}$/.test(sessionId || '')) {
+    sessionId = crypto.randomUUID();
+    sessionStorage.setItem('hazon-activity-session', sessionId);
+   }
+   await request('/api/activity', 'POST', JSON.stringify({sessionId}));
+  } catch {}
+ }
  if ((state.teacherOnly && gamesRoute && !state.canAddGames) || (tab === 'wellness' && state.teacher)) tab = 'staff';
  populateMenus();
  publisherMenus();
  const exams = state.exams ?? [...new Set(state.materials.map(material => material.exam).filter(Boolean))];
  $('examlist').replaceChildren(...exams.map(exam => new Option(exam, exam)));
  render();
+ if (state.admin) refreshActivity();
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));
+$('activity-refresh').onclick = refreshActivity;
+$('staff-signout').addEventListener('click',()=>sessionStorage.removeItem('hazon-activity-session'));
 $('q').oninput = render;
 for(let key of ['activate','upload'])$(key).onsubmit=async e=>{e.preventDefault();let form=e.currentTarget,btn=form.querySelector('button');btn.disabled=true;lastNotice='';$('msg').textContent='';try{let f=new FormData(form);
 const wellnessUpload = key === 'upload' && wellnessUploadMode();

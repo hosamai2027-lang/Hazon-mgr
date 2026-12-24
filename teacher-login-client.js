@@ -68,9 +68,11 @@ function bindTeacherLogin() {
  $('teacher-cookie-signout').onclick = async () => {
   try {
    await request('/api/teacher/logout', 'POST');
+   sessionStorage.removeItem('hazon-activity-session');
    location.assign('/');
   } catch (error) {
    $('msg').textContent = t(error.message);
   }
  };
 }
+
